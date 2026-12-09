@@ -34,6 +34,8 @@ class DirectionalConfigsTest {
     void yamlRoundTripPreservesStateIdentityAndExplicitModel() throws Exception {
         var source = new YamlConfiguration();
         source.set("type", "STRINGBLOCK");
+        source.set("hardness", 20);
+        source.set("drop.best_tool", "PICKAXE");
         var child = DirectionalConfigs.child("child", "parent", source, 127,
                 "example:block/up", DirectionalType.DROPPER.rotation("up", true));
         var saved = new YamlConfiguration();
@@ -44,5 +46,7 @@ class DirectionalConfigsTest {
         assertEquals("example:block/up", loaded.getString("child." + DirectionalConfigs.BLOCK + ".model"));
         assertEquals(0, loaded.getMapList("child." + DirectionalConfigs.BLOCK + ".variants").getFirst().get("x"));
         assertEquals("parent", loaded.getString("child." + DirectionalConfigs.PARENT));
+        assertEquals(20, loaded.getInt("child." + DirectionalConfigs.BLOCK + ".hardness"));
+        assertEquals("PICKAXE", loaded.getString("child." + DirectionalConfigs.BLOCK + ".drop.best_tool"));
     }
 }

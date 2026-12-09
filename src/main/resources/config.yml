@@ -3,3 +3,6 @@ modules:
   directional-blocks:
     # Adds LOG, BARREL, FURNACE and DROPPER placement to chorus/string blocks.
     enabled: false
+  string-block-breaking-speed:
+    # Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.
+    enabled: false

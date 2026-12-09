@@ -1,12 +1,46 @@
 # **NexoUtilities**
-NexoUtilities is an unofficial Nexo Addon that adds two features as of right now, but open to suggestions! Here are the current features:
+NexoUtilities is an unofficial Nexo addon for custom block mechanics and allocation reporting.
 
 - Directional CustomBlock mechanic for STRINGBLOCK and CHORUSBLOCK types, with identical config syntax as the regular NOTEBLOCK nexo directional configurations. 
   Reads the allocations for all types of custom blocks currently in Nexo.![Nexo CustomBlock Utilisation ](https://cdn.modrinth.com/data/cached_images/28b119cb52e1548238c89dea57747fe1fffe7227.png)
 - A set of commands to view the current live usage of the Nexo customBlock types.
+- Optional custom breaking speeds for STRINGBLOCK types.
 
 ## Directional CustomBlock for other block types
 This is an optional module toggleable in _config.yml_ which adds directional placement to CHORUSBLOCK and STRINGBLOCK customBlock types. Uses the familar Nexo directional configuration. Supports LOG, BARREL, FURNACE, and DROPPER modes, with automatic model rotation or existing directional variants. Refer to Nexo's Directional Mechanic documentation for how to lay out the config.
+
+## String block breaking speed
+
+Set `modules.string-block-breaking-speed.enabled: true` in
+`plugins/NexoUtilities/config.yml` and restart the server. The module defaults to off.
+On startup after upgrading, NexoUtilities adds the missing toggle as `false`
+and preserves existing settings.
+In your Nexo item file, use the same
+[breaking-speed settings as a note block](https://docs.nexomc.com/mechanics/custom-block-mechanics/noteblock-mechanic#customize-the-breaking-speed)
+with `type: STRINGBLOCK`. For example:
+
+```yaml
+my_block:
+  Mechanics:
+    custom_block:
+      type: STRINGBLOCK
+      model: my_block
+      hardness: 20
+      drop:
+        minimal_type: STONE
+        best_tool: PICKAXE
+```
+
+Run `/nexo reload all` after editing Nexo items. Hold attack to mine the
+block in survival. Nexo calculates the mining time from hardness and the held tool,
+and handles the final break and drops. Creative still breaks instantly, and
+string blocks that specify neither hardness nor a preferred tool keep their
+usual breaking behavior. A hardness of zero or less keeps Nexo's instant-break
+behavior.
+
+For a server smoke check, compare bare-hand and preferred-tool mining, release
+attack mid-break, test a protected block, and repeat after editing hardness and
+reloading Nexo. Check the same block with the module disabled after restart.
 
 ## CustomBlock Allocation Checker
 set of commands that reads allocation data directly from Nexo's live custom block registries, showing how many NOTEBLOCK, CHORUSBLOCK, and STRINGBLOCK variations are in use, alongside Nexo's supported maximum amount for each of the variants. The count of this data refreshes whenever you run the command again. This data includes the registered directional variants within the count. It counts allocated custom block states, rather than the blocks placed in the world. 
