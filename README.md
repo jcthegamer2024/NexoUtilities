@@ -72,6 +72,15 @@ reloading Nexo. Check the same block after disabling the module and reloading th
 ## CustomBlock Allocation Checker
 set of commands that reads allocation data directly from Nexo's live custom block registries, showing how many NOTEBLOCK, CHORUSBLOCK, and STRINGBLOCK variations are in use, alongside Nexo's supported maximum amount for each of the variants. The count of this data refreshes whenever you run the command again. This data includes the registered directional variants within the count. It counts allocated custom block states, rather than the blocks placed in the world. 
 
+# 1.3+
+
+## `hardness` and `drop.best_tool` settings on `STRINGBLOCK` items
+Using the same item config syntax as note blocks and chorus blocks, NexoUtilities now supports Nexo's `hardness` and `drop.best_tool` settings on `STRINGBLOCK` items.
+
+![StringBlock BreakingSpeed showcase](https://cdn.modrinth.com/data/LqjEj7ka/images/d9594d979792e7861f142bca1cd5e88df8544d21.gif)
+
+By default, the module is turned off. To add the new option to your current `plugins/NexoUtilities/config.yml`, restart the server once after the upgrade. Restart the server after setting `modules.string-block-breaking-speed.enabled` to `true`.
+
 ### Commands
 ```
 /nexoutils allblocks 
