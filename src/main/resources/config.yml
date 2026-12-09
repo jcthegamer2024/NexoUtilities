@@ -1,8 +1,11 @@
-# Restart the server after changing module toggles.
+# Run /nexoutils reloadconfig after changing module toggles.
 modules:
   directional-blocks:
     # Adds LOG, BARREL, FURNACE and DROPPER placement to chorus/string blocks.
     enabled: false
   string-block-breaking-speed:
     # Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.
+    enabled: false
+  jade-nexo-bridge:
+    # Supplies Nexo block names and icons to the JadeNexo Fabric add-on.
     enabled: false

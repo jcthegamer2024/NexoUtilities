@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.directional;
 
 import org.bukkit.event.Cancellable;
 

@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.breaking;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.mechanics.custom_block.stringblock.StringBlockMechanic;
@@ -13,6 +13,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDamageAbortEvent;
@@ -20,26 +21,29 @@ import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-final class StringBlockBreakingSpeed implements Listener {
+public final class StringBlockBreakingSpeed implements Listener {
     private final Map<Player, Mining> active = new HashMap<>();
     private final Map<Player, Integer> suppressed = new HashMap<>();
     private final AttributeModifier suppressPrediction;
+    private BukkitTask task;
 
-    StringBlockBreakingSpeed(NexoUtilities plugin) {
+    public StringBlockBreakingSpeed(Plugin plugin) {
         // With zero mining speed, tripwire's zero hardness yields NaN instead of
         // infinity. Vanilla then keeps targeting the block instead of predicting its removal.
         suppressPrediction = new AttributeModifier(new NamespacedKey(plugin, "string_block_prediction"),
                 -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
     }
 
-    void start(NexoUtilities plugin) {
+    public void start(Plugin plugin) {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+        task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -94,7 +98,10 @@ final class StringBlockBreakingSpeed implements Listener {
         setPredictionSuppressed(player, false);
     }
 
-    void stop() {
+    public void stop() {
+        if (task != null) task.cancel();
+        task = null;
+        HandlerList.unregisterAll(this);
         active.forEach(StringBlockBreakingSpeed::clearCracks);
         active.clear();
         for (Player player : Set.copyOf(suppressed.keySet())) setPredictionSuppressed(player, false);

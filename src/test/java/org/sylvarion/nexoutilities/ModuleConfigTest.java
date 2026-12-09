@@ -31,21 +31,23 @@ class ModuleConfigTest {
         var before = new YamlConfiguration();
         before.load(file.toFile());
 
-        assertTrue(ModuleConfig.addStringBlockBreakingSpeed(file));
+        assertTrue(ModuleConfig.addMissingToggles(file));
         var after = new YamlConfiguration();
         after.load(file.toFile());
         assertEquals(false, after.get(ModuleConfig.STRING_BLOCK_BREAKING_SPEED));
+        assertEquals(false, after.get(ModuleConfig.JADE_NEXO_BRIDGE));
         after.set(ModuleConfig.STRING_BLOCK_BREAKING_SPEED, null);
+        after.set("modules.jade-nexo-bridge", null);
         assertEquals(before.saveToString(), after.saveToString());
     }
 
     @Test
     void leavesExistingToggleAndFileContentsAlone() throws Exception {
         Path file = directory.resolve("config.yml");
-        String original = "modules: {string-block-breaking-speed: {enabled: true}}\n";
+        String original = "modules: {string-block-breaking-speed: {enabled: true}, jade-nexo-bridge: {enabled: true}}\n";
         Files.writeString(file, original);
 
-        assertFalse(ModuleConfig.addStringBlockBreakingSpeed(file));
+        assertFalse(ModuleConfig.addMissingToggles(file));
         assertEquals(original, Files.readString(file));
     }
 
@@ -55,7 +57,15 @@ class ModuleConfigTest {
         String original = "modules: custom-value\n";
         Files.writeString(file, original);
 
-        assertThrows(InvalidConfigurationException.class, () -> ModuleConfig.addStringBlockBreakingSpeed(file));
+        assertThrows(InvalidConfigurationException.class, () -> ModuleConfig.addMissingToggles(file));
         assertEquals(original, Files.readString(file));
+    }
+
+    @Test
+    void reloadRejectsNonBooleanToggles() throws Exception {
+        Path file = directory.resolve("config.yml");
+        Files.writeString(file, "modules: {jade-nexo-bridge: {enabled: invalid}}\n");
+
+        assertThrows(InvalidConfigurationException.class, () -> ModuleConfig.readToggles(file));
     }
 }

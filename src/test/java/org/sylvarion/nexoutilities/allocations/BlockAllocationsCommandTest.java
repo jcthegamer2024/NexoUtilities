@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.allocations;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
@@ -19,13 +19,14 @@ class BlockAllocationsCommandTest {
     private final CommandSender sender = mock(CommandSender.class);
     private final CommandSourceStack source = mock(CommandSourceStack.class);
     private final List<BlockType> reads = new ArrayList<>();
+    private final List<CommandSender> reloads = new ArrayList<>();
 
     private BlockAllocationsCommand command() {
         when(source.getSender()).thenReturn(sender);
         return new BlockAllocationsCommand(plugin, type -> {
             reads.add(type);
             return new BlockType.Usage(1, 63);
-        });
+        }, reloads::add);
     }
 
     @Test
@@ -66,6 +67,7 @@ class BlockAllocationsCommandTest {
         when(sender.hasPermission("nexoutils.command.allblocks")).thenReturn(true);
         assertEquals(List.of("allblocks"), command.suggest(source, new String[]{"ALL"}));
         assertTrue(command.suggest(source, new String[]{"note"}).isEmpty());
+        assertTrue(command.suggest(source, new String[]{"reload"}).isEmpty());
         assertTrue(command.suggest(source, new String[]{"allblocks", "extra"}).isEmpty());
     }
 
@@ -79,7 +81,7 @@ class BlockAllocationsCommandTest {
             if (type == BlockType.NOTE) return null;
             if (type == BlockType.CHORUS) throw new IllegalStateException("Unavailable registry");
             return new BlockType.Usage(2, 127);
-        });
+        }, reloads::add);
         command.execute(source, new String[]{"allblocks"});
         assertEquals(List.of(BlockType.NOTE, BlockType.CHORUS, BlockType.STRING), reads);
         verify(sender).sendMessage(Component.text("Nexo note block mechanics are disabled or not ready yet.", NamedTextColor.YELLOW));
@@ -95,6 +97,23 @@ class BlockAllocationsCommandTest {
         assertEquals(List.of(BlockType.CHORUS), reads);
         reads.clear();
         command.execute(source, new String[]{"allblocks", "extra"});
+        assertTrue(reads.isEmpty());
+    }
+
+    @Test
+    void reloadHasItsOwnPermissionAndCompletion() {
+        var command = command();
+        when(sender.hasPermission("nexoutils.command.allblocks")).thenReturn(true);
+        command.execute(source, new String[]{"reloadconfig"});
+        assertTrue(reloads.isEmpty());
+
+        when(sender.hasPermission("nexoutils.command.allblocks")).thenReturn(false);
+        when(sender.hasPermission("nexoutils.command.reloadconfig")).thenReturn(true);
+        assertTrue(command.canUse(sender));
+        assertEquals(List.of("reloadconfig"), command.suggest(source, new String[]{"RELOAD"}));
+        command.execute(source, new String[]{"RELOADCONFIG"});
+        command.execute(source, new String[]{"allblocks"});
+        assertEquals(List.of(sender), reloads);
         assertTrue(reads.isEmpty());
     }
 }

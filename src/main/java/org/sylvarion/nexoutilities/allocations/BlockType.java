@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.allocations;
 
 import com.nexomc.nexo.mechanics.MechanicsManager;
 import com.nexomc.nexo.mechanics.custom_block.chorusblock.ChorusBlockFactory;
@@ -6,6 +6,7 @@ import com.nexomc.nexo.mechanics.custom_block.noteblock.NoteBlockMechanicFactory
 import com.nexomc.nexo.mechanics.custom_block.stringblock.StringBlockMechanicFactory;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.sylvarion.nexoutilities.VariationRange;
 
 import java.util.stream.IntStream;
 
@@ -48,7 +49,7 @@ enum BlockType {
     }
 
     private static Usage usage(IntStream keys, int first, int last) {
-        return new Usage(AllocationUsage.count(keys, first, last), AllocationUsage.capacity(first, last));
+        return new Usage(AllocationUsage.count(keys, first, last), VariationRange.capacity(first, last));
     }
 
     record Usage(int used, int capacity) {}

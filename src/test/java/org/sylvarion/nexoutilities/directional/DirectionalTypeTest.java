@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.directional;
 
 import org.bukkit.block.BlockFace;
 import org.junit.jupiter.api.Test;

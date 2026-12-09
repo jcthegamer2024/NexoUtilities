@@ -1,42 +1,112 @@
 package org.sylvarion.nexoutilities;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bstats.bukkit.Metrics;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.sylvarion.nexoutilities.allocations.BlockAllocationsCommand;
+import org.sylvarion.nexoutilities.breaking.StringBlockBreakingSpeed;
+import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
+import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
 
 import java.io.IOException;
 import java.util.logging.Level;
 
 public final class NexoUtilities extends JavaPlugin {
     private StringBlockBreakingSpeed stringBlockBreakingSpeed;
+    private JadeNexoBridge jadeNexoBridge;
+    private DirectionalBlocks directionalBlocks;
 
     @Override
     public void onEnable() {
         new Metrics(this, 35495);
         saveDefaultConfig();
         try {
-            if (ModuleConfig.addStringBlockBreakingSpeed(getDataFolder().toPath().resolve("config.yml"))) {
+            if (ModuleConfig.addMissingToggles(getDataFolder().toPath().resolve("config.yml"))) {
                 reloadConfig();
             }
         } catch (IOException | InvalidConfigurationException exception) {
-            getLogger().log(Level.WARNING, "Could not add the string block breaking speed toggle to config.yml", exception);
+            getLogger().log(Level.WARNING, "Could not add missing module toggles to config.yml", exception);
         }
         try {
-            new DirectionalBlocks(this).start();
+            var directional = new DirectionalBlocks(this);
+            directional.setEnabled(getConfig().getBoolean(ModuleConfig.DIRECTIONAL_BLOCKS));
+            directional.start();
+            directionalBlocks = directional;
         } catch (Exception | LinkageError exception) {
             getLogger().log(Level.SEVERE, "Could not initialize directional block module", exception);
         }
-        if (getConfig().getBoolean(ModuleConfig.STRING_BLOCK_BREAKING_SPEED)) {
-            stringBlockBreakingSpeed = new StringBlockBreakingSpeed(this);
-            stringBlockBreakingSpeed.start(this);
-        }
+        applyModules(getConfig());
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register("nexoutils", "View Nexo custom block slot usage", new BlockAllocationsCommand(this)));
+                event.registrar().register("nexoutils", "View Nexo block allocations or reload NexoUtilities",
+                        new BlockAllocationsCommand(this, this::reloadModules)));
+    }
+
+    private void reloadModules(CommandSender sender) {
+        try {
+            var config = ModuleConfig.readToggles(getDataFolder().toPath().resolve("config.yml"));
+            boolean prepareDirectional = applyModules(config);
+            sender.sendMessage(Component.text("NexoUtilities configuration reloaded.", NamedTextColor.GREEN));
+            if (prepareDirectional) {
+                sender.sendMessage(Component.text("Run /nexo reload all to prepare directional variants and update the pack.",
+                        NamedTextColor.YELLOW));
+            }
+        } catch (IOException | InvalidConfigurationException | RuntimeException | LinkageError exception) {
+            getLogger().log(Level.WARNING, "Could not reload NexoUtilities configuration", exception);
+            sender.sendMessage(Component.text("Could not reload NexoUtilities configuration. Check the server log.",
+                    NamedTextColor.RED));
+        }
+    }
+
+    private boolean applyModules(ConfigurationSection config) {
+        boolean breakingSpeed = config.getBoolean(ModuleConfig.STRING_BLOCK_BREAKING_SPEED);
+        if (breakingSpeed && stringBlockBreakingSpeed == null) {
+            stringBlockBreakingSpeed = new StringBlockBreakingSpeed(this);
+            try {
+                stringBlockBreakingSpeed.start(this);
+            } catch (RuntimeException | LinkageError exception) {
+                stopBreakingSpeed();
+                throw exception;
+            }
+        } else if (!breakingSpeed) {
+            stopBreakingSpeed();
+        }
+        boolean bridge = config.getBoolean(ModuleConfig.JADE_NEXO_BRIDGE);
+        if (bridge && jadeNexoBridge == null) {
+            jadeNexoBridge = new JadeNexoBridge(this);
+            try {
+                jadeNexoBridge.start();
+            } catch (RuntimeException | LinkageError exception) {
+                stopBridge();
+                throw exception;
+            }
+        } else if (!bridge) {
+            stopBridge();
+        }
+        return directionalBlocks != null && directionalBlocks.setEnabled(config.getBoolean(ModuleConfig.DIRECTIONAL_BLOCKS));
     }
 
     @Override
     public void onDisable() {
-        if (stringBlockBreakingSpeed != null) stringBlockBreakingSpeed.stop();
+        stopBridge();
+        stopBreakingSpeed();
+    }
+
+    private void stopBridge() {
+        if (jadeNexoBridge != null) {
+            jadeNexoBridge.stop();
+            jadeNexoBridge = null;
+        }
+    }
+
+    private void stopBreakingSpeed() {
+        if (stringBlockBreakingSpeed != null) {
+            stringBlockBreakingSpeed.stop();
+            stringBlockBreakingSpeed = null;
+        }
     }
 }

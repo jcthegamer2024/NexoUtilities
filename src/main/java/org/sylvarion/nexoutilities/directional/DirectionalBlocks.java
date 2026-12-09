@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.directional;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
@@ -39,22 +39,21 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 @NullMarked
-final class DirectionalBlocks implements Listener {
+public final class DirectionalBlocks implements Listener {
     private final JavaPlugin plugin;
-    private final boolean enabled;
+    private volatile boolean enabled;
     private final Path file;
     private final YamlConfiguration saved = new YamlConfiguration();
     private volatile Map<String, Family> families = Map.of();
     private volatile DirectionalParents pickParents = new DirectionalParents(Map.of());
     private final Map<UUID, Placement> placements = new HashMap<>();
 
-    DirectionalBlocks(JavaPlugin plugin) {
+    public DirectionalBlocks(JavaPlugin plugin) {
         this.plugin = plugin;
-        enabled = plugin.getConfig().getBoolean("modules.directional-blocks.enabled", false);
         file = plugin.getDataFolder().toPath().resolve("directional-variants.yml");
     }
 
-    synchronized void start() throws Exception {
+    public synchronized void start() throws Exception {
         // Strict load: never replace unreadable saved allocations with fresh numbers.
         if (Files.exists(file)) saved.load(file.toFile());
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
@@ -65,7 +64,17 @@ final class DirectionalBlocks implements Listener {
             }
             register(section);
         }
-        if (enabled) plugin.getLogger().info("Directional chorus/string module enabled. Run /nexo reload all after configuration changes.");
+    }
+
+    public synchronized boolean setEnabled(boolean enabled) {
+        if (this.enabled == enabled) return false;
+        this.enabled = enabled;
+        if (!enabled) {
+            families = Map.of();
+            pickParents = new DirectionalParents(Map.of());
+            placements.clear();
+        }
+        return enabled;
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

@@ -1,7 +1,8 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.allocations;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.sylvarion.nexoutilities.VariationRange;
 
 final class AllocationUsage {
     static final int BAR_WIDTH = 40;
@@ -9,15 +10,9 @@ final class AllocationUsage {
     private AllocationUsage() {}
 
     static int count(java.util.stream.IntStream variations, int first, int last) {
-        capacity(first, last);
+        VariationRange.capacity(first, last);
         return (int) variations.filter(value -> value >= Math.max(1, first) && value <= last)
                 .distinct().count();
-    }
-
-    static int capacity(int first, int last) {
-        int capacity = Math.toIntExact((long) last - Math.max(1, first) + 1);
-        if (capacity <= 0) throw new IllegalArgumentException("Invalid variation range: " + first + ".." + last);
-        return capacity;
     }
 
     static Component bar(int used, int capacity) {

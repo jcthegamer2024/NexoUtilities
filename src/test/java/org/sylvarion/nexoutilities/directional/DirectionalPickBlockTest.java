@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.directional;
 
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import org.bukkit.GameMode;

@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.allocations;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -13,34 +13,47 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
 @NullMarked
-final class BlockAllocationsCommand implements BasicCommand {
+public final class BlockAllocationsCommand implements BasicCommand {
     private static final String ALL_PERMISSION = "nexoutils.command.allblocks";
+    private static final String RELOAD_PERMISSION = "nexoutils.command.reloadconfig";
     private final JavaPlugin plugin;
     private final Function<BlockType, BlockType.@Nullable Usage> readUsage;
+    private final Consumer<CommandSender> reload;
 
-    BlockAllocationsCommand(JavaPlugin plugin) {
-        this(plugin, BlockType::readUsage);
+    public BlockAllocationsCommand(JavaPlugin plugin, Consumer<CommandSender> reload) {
+        this(plugin, BlockType::readUsage, reload);
     }
 
-    BlockAllocationsCommand(JavaPlugin plugin, Function<BlockType, BlockType.@Nullable Usage> readUsage) {
+    BlockAllocationsCommand(JavaPlugin plugin, Function<BlockType, BlockType.@Nullable Usage> readUsage,
+                            Consumer<CommandSender> reload) {
         this.plugin = plugin;
         this.readUsage = readUsage;
+        this.reload = reload;
     }
 
     @Override
     public boolean canUse(CommandSender sender) {
-        return sender.hasPermission(ALL_PERMISSION)
+        return sender.hasPermission(RELOAD_PERMISSION) || sender.hasPermission(ALL_PERMISSION)
                 || Arrays.stream(BlockType.values()).anyMatch(type -> sender.hasPermission(type.permission()));
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
+        if (args.length == 1 && args[0].equalsIgnoreCase("reloadconfig")) {
+            if (sender.hasPermission(RELOAD_PERMISSION)) {
+                reload.accept(sender);
+            } else {
+                sender.sendMessage(Component.text("You do not have permission to reload NexoUtilities.", NamedTextColor.RED));
+            }
+            return;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("allblocks")) {
             if (!sender.hasPermission(ALL_PERMISSION)) {
                 sender.sendMessage(Component.text("You do not have permission to view block allocations.", NamedTextColor.RED));
@@ -52,7 +65,7 @@ final class BlockAllocationsCommand implements BasicCommand {
         var type = args.length == 1 ? Arrays.stream(BlockType.values())
                 .filter(candidate -> candidate.command.equalsIgnoreCase(args[0])).findFirst().orElse(null) : null;
         if (type == null) {
-            sender.sendMessage(Component.text("Usage: /nexoutils <noteblocks|chorusblocks|stringblocks|allblocks>", NamedTextColor.YELLOW));
+            sender.sendMessage(Component.text("Usage: /nexoutils <noteblocks|chorusblocks|stringblocks|allblocks|reloadconfig>", NamedTextColor.YELLOW));
             return;
         }
         if (!sender.hasPermission(type.permission())) {
@@ -91,6 +104,9 @@ final class BlockAllocationsCommand implements BasicCommand {
                 .filter(type -> source.getSender().hasPermission(type.permission()))
                 .map(type -> type.command);
         Stream<String> all = source.getSender().hasPermission(ALL_PERMISSION) ? Stream.of("allblocks") : Stream.empty();
-        return Stream.concat(individual, all).filter(command -> command.startsWith(prefix)).toList();
+        Stream<String> reloadCommand = source.getSender().hasPermission(RELOAD_PERMISSION)
+                ? Stream.of("reloadconfig") : Stream.empty();
+        return Stream.concat(Stream.concat(individual, all), reloadCommand)
+                .filter(command -> command.startsWith(prefix)).toList();
     }
 }

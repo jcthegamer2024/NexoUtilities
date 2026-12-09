@@ -5,6 +5,33 @@ NexoUtilities is an unofficial Nexo addon for custom block mechanics and allocat
   Reads the allocations for all types of custom blocks currently in Nexo.![Nexo CustomBlock Utilisation ](https://cdn.modrinth.com/data/cached_images/28b119cb52e1548238c89dea57747fe1fffe7227.png)
 - A set of commands to view the current live usage of the Nexo customBlock types.
 - Optional custom breaking speeds for STRINGBLOCK types.
+- Optional server-side integration for the JadeNexo Fabric add-on.
+
+## Reloading module settings
+
+Edit `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`
+from the console or with the `nexoutils.command.reloadconfig` permission
+(operators by default). Disabling directional placement takes effect immediately.
+After enabling it, run `/nexo reload all` to prepare the variants and update
+the resource pack. The string block breaking speed and JadeNexo toggles take
+effect as soon as the config reloads.
+
+## JadeNexo bridge
+
+Set `modules.jade-nexo-bridge.enabled: true` in `plugins/NexoUtilities/config.yml`
+and run `/nexoutils reloadconfig`. The module defaults to off. On startup after upgrading,
+NexoUtilities adds the missing toggle as `false` to existing configs.
+
+If the standalone JadeNexoBridge plugin is installed, remove its jar before
+starting the server with this module enabled. Players keep their JadeNexo Fabric
+add-on. Players already online may need to reconnect after enabling the bridge
+so the client discovers the query channel. It uses the existing plugin-message protocol to get names and icons
+for Nexo note, string and chorus blocks, including with FULL resource-pack
+obfuscation. Directional note blocks use the parent item's name and icon.
+
+For a smoke check, use JadeNexo to look at all three block types and a rotated
+note block with an obfuscated pack applied. Disable the module and reload the config to
+verify the client can no longer query it.
 
 ## Directional CustomBlock for other block types
 This is an optional module toggleable in _config.yml_ which adds directional placement to CHORUSBLOCK and STRINGBLOCK customBlock types. Uses the familar Nexo directional configuration. Supports LOG, BARREL, FURNACE, and DROPPER modes, with automatic model rotation or existing directional variants. Refer to Nexo's Directional Mechanic documentation for how to lay out the config.
@@ -12,7 +39,7 @@ This is an optional module toggleable in _config.yml_ which adds directional pla
 ## String block breaking speed
 
 Set `modules.string-block-breaking-speed.enabled: true` in
-`plugins/NexoUtilities/config.yml` and restart the server. The module defaults to off.
+`plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. The module defaults to off.
 On startup after upgrading, NexoUtilities adds the missing toggle as `false`
 and preserves existing settings.
 In your Nexo item file, use the same
@@ -40,7 +67,7 @@ behavior.
 
 For a server smoke check, compare bare-hand and preferred-tool mining, release
 attack mid-break, test a protected block, and repeat after editing hardness and
-reloading Nexo. Check the same block with the module disabled after restart.
+reloading Nexo. Check the same block after disabling the module and reloading the config.
 
 ## CustomBlock Allocation Checker
 set of commands that reads allocation data directly from Nexo's live custom block registries, showing how many NOTEBLOCK, CHORUSBLOCK, and STRINGBLOCK variations are in use, alongside Nexo's supported maximum amount for each of the variants. The count of this data refreshes whenever you run the command again. This data includes the registered directional variants within the count. It counts allocated custom block states, rather than the blocks placed in the world. 

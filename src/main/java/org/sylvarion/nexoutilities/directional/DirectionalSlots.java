@@ -1,4 +1,6 @@
-package org.sylvarion.nexoutilities;
+package org.sylvarion.nexoutilities.directional;
+
+import org.sylvarion.nexoutilities.VariationRange;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -9,7 +11,7 @@ final class DirectionalSlots {
     private final Map<Integer, String> occupied;
 
     DirectionalSlots(int first, int last, Map<Integer, String> occupied) {
-        AllocationUsage.capacity(first, last);
+        VariationRange.capacity(first, last);
         this.first = Math.max(1, first);
         this.last = last;
         this.occupied = new HashMap<>(occupied);
