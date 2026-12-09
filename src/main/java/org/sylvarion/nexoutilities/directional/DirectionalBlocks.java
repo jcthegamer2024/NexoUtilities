@@ -130,7 +130,7 @@ public final class DirectionalBlocks implements Listener {
                         saved.set(child.getName(), null);
                         DirectionalConfigs.copy(child, saved.createSection(child.getName()));
                     }
-                    persist();
+                    if (!plan.children().isEmpty()) persist();
                     slots = candidateSlots;
                     boolean registered = true;
                     for (var child : plan.children()) registered &= register(saved.getConfigurationSection(child.getName()));
