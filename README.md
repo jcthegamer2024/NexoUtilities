@@ -6,6 +6,7 @@ NexoUtilities is an unofficial Nexo addon for custom block mechanics and allocat
 - A set of commands to view the current live usage of the Nexo customBlock types.
 - Optional custom breaking speeds for STRINGBLOCK types.
 - Optional server-side integration for the JadeNexo Fabric add-on.
+- Optional BetterModel furniture and animation states.
 
 ## Reloading module settings
 
@@ -68,6 +69,58 @@ behavior.
 For a server smoke check, compare bare-hand and preferred-tool mining, release
 attack mid-break, test a protected block, and repeat after editing hardness and
 reloading Nexo. Check the same block after disabling the module and reloading the config.
+
+## BetterModel furniture
+
+Install BetterModel and set `modules.bettermodel-furniture.enabled` to `true`
+in `plugins/NexoUtilities/config.yml`. Run `/nexoutils reloadconfig` to apply
+the toggle, and `/nexo reload all` after editing Nexo item definitions.
+The module defaults to off.
+
+In `Mechanics.furniture`, `bettermodel_id` is the base BetterModel blueprint.
+The built-in `states` section still controls cycling, `on_sneak`, conditions,
+`next_after`, and `reset_after`. Use `bettermodel_type` for model swaps because
+Nexo's own `type` field only accepts its built-in state types.
+Leave `type` unset on each BetterModel state. A state animation plays when you
+cycle into that state.
+
+```yaml
+animated_terminal:
+  itemname: "Animated Terminal"
+  material: PAPER
+  Mechanics:
+    furniture:
+      bettermodel_id: terminal
+      hitbox:
+        barriers:
+          - 0,0,0
+      states:
+        power_on:
+          bettermodel_type: ANIMATION
+          animation: power_on
+          lerp_in: 5t
+          lerp_out: 5t
+          speed: 1.0
+          force: true
+        damaged:
+          bettermodel_type: BETTERMODEL
+          blueprint: terminal_damaged
+        short_circuit:
+          bettermodel_type: BETTERMODEL_ANIM
+          blueprint: terminal_damaged
+          animation: sparks
+          reset_after: 3s
+```
+
+- `ANIMATION` plays on the base model.
+- `BETTERMODEL` swaps to another blueprint.
+- `BETTERMODEL_ANIM` swaps the blueprint and plays an animation on it.
+
+Leaving a state stops its animation and restores the base blueprint when the
+next state does not supply a replacement. Without a base blueprint, the normal
+Nexo furniture appearance returns. The furniture uses Nexo's placement and
+hitboxes. Use BetterModel's Nexo pack integration or serve the BetterModel
+assets through your existing pack setup.
 
 ## CustomBlock Allocation Checker
 set of commands that reads allocation data directly from Nexo's live custom block registries, showing how many NOTEBLOCK, CHORUSBLOCK, and STRINGBLOCK variations are in use, alongside Nexo's supported maximum amount for each of the variants. The count of this data refreshes whenever you run the command again. This data includes the registered directional variants within the count. It counts allocated custom block states, rather than the blocks placed in the world. 

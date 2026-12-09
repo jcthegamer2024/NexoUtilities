@@ -18,6 +18,9 @@ dependencies {
     compileOnly("com.nexomc:nexo:1.30.2") { isTransitive = false }
     compileOnly("it.unimi.dsi:fastutil:8.5.15")
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.3.20")
+    // Compile against the Java 21 BetterModel API shared by the 2.x and 3.x lines.
+    compileOnly("io.github.toxicity188:bettermodel-api:2.2.0") { isTransitive = false }
+    compileOnly("io.github.toxicity188:bettermodel-bukkit-api:2.2.0") { isTransitive = false }
     implementation("org.bstats:bstats-bukkit:3.2.1")
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("net.kyori:adventure-api:4.20.0")

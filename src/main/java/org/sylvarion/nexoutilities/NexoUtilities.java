@@ -9,6 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.sylvarion.nexoutilities.allocations.BlockAllocationsCommand;
+import org.sylvarion.nexoutilities.bettermodel.BetterModelFurniture;
 import org.sylvarion.nexoutilities.breaking.StringBlockBreakingSpeed;
 import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
 import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
@@ -20,6 +21,7 @@ public final class NexoUtilities extends JavaPlugin {
     private StringBlockBreakingSpeed stringBlockBreakingSpeed;
     private JadeNexoBridge jadeNexoBridge;
     private DirectionalBlocks directionalBlocks;
+    private BetterModelFurniture betterModelFurniture;
 
     @Override
     public void onEnable() {
@@ -87,13 +89,40 @@ public final class NexoUtilities extends JavaPlugin {
         } else if (!bridge) {
             stopBridge();
         }
+        applyBetterModel(config.getBoolean(ModuleConfig.BETTERMODEL_FURNITURE));
         return directionalBlocks != null && directionalBlocks.setEnabled(config.getBoolean(ModuleConfig.DIRECTIONAL_BLOCKS));
+    }
+
+    private void applyBetterModel(boolean enabled) {
+        if (!enabled) {
+            stopBetterModel();
+        } else if (betterModelFurniture == null) {
+            if (!getServer().getPluginManager().isPluginEnabled("BetterModel")) {
+                getLogger().warning("BetterModel furniture is enabled in config but BetterModel is unavailable.");
+                return;
+            }
+            try {
+                betterModelFurniture = new BetterModelFurniture(this);
+                betterModelFurniture.start();
+            } catch (RuntimeException | LinkageError exception) {
+                stopBetterModel();
+                getLogger().log(Level.WARNING, "Could not enable BetterModel furniture", exception);
+            }
+        }
     }
 
     @Override
     public void onDisable() {
+        stopBetterModel();
         stopBridge();
         stopBreakingSpeed();
+    }
+
+    private void stopBetterModel() {
+        if (betterModelFurniture != null) {
+            betterModelFurniture.stop();
+            betterModelFurniture = null;
+        }
     }
 
     private void stopBridge() {

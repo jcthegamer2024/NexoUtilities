@@ -5,6 +5,10 @@ api-version: '1.21.10'
 description: Reports live Nexo custom block allocation usage, with optional directional placement and string block breaking speed modules.
 dependencies:
   server:
+    BetterModel:
+      load: BEFORE
+      required: false
+      join-classpath: true
     Nexo:
       load: BEFORE
       required: true

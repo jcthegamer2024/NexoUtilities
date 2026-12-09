@@ -36,15 +36,22 @@ class ModuleConfigTest {
         after.load(file.toFile());
         assertEquals(false, after.get(ModuleConfig.STRING_BLOCK_BREAKING_SPEED));
         assertEquals(false, after.get(ModuleConfig.JADE_NEXO_BRIDGE));
+        assertEquals(false, after.get(ModuleConfig.BETTERMODEL_FURNITURE));
         after.set(ModuleConfig.STRING_BLOCK_BREAKING_SPEED, null);
         after.set("modules.jade-nexo-bridge", null);
+        after.set("modules.bettermodel-furniture", null);
         assertEquals(before.saveToString(), after.saveToString());
     }
 
     @Test
     void leavesExistingToggleAndFileContentsAlone() throws Exception {
         Path file = directory.resolve("config.yml");
-        String original = "modules: {string-block-breaking-speed: {enabled: true}, jade-nexo-bridge: {enabled: true}}\n";
+        String original = """
+                modules:
+                  string-block-breaking-speed: {enabled: true}
+                  jade-nexo-bridge: {enabled: true}
+                  bettermodel-furniture: {enabled: true}
+                """;
         Files.writeString(file, original);
 
         assertFalse(ModuleConfig.addMissingToggles(file));

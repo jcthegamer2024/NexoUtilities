@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 
 final class ModuleConfig {
     static final String DIRECTIONAL_BLOCKS = "modules.directional-blocks.enabled";
@@ -16,6 +17,11 @@ final class ModuleConfig {
     static final String STRING_BLOCK_BREAKING_SPEED = STRING_BLOCK_MODULE + ".enabled";
     private static final String JADE_NEXO_MODULE = "modules.jade-nexo-bridge";
     static final String JADE_NEXO_BRIDGE = JADE_NEXO_MODULE + ".enabled";
+    static final String BETTERMODEL_FURNITURE = "modules.bettermodel-furniture.enabled";
+    private static final Map<String, String> MIGRATED_TOGGLES = Map.of(
+            STRING_BLOCK_BREAKING_SPEED, "Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.",
+            JADE_NEXO_BRIDGE, "Supplies Nexo block names and icons to the JadeNexo Fabric add-on.",
+            BETTERMODEL_FURNITURE, "Enables BetterModel models and animations on Nexo furniture.");
 
     private ModuleConfig() {}
 
@@ -23,7 +29,7 @@ final class ModuleConfig {
         var config = new YamlConfiguration();
         config.load(file.toFile());
         checkSection(config, "modules");
-        for (String toggle : List.of(DIRECTIONAL_BLOCKS, STRING_BLOCK_BREAKING_SPEED, JADE_NEXO_BRIDGE)) {
+        for (String toggle : List.of(DIRECTIONAL_BLOCKS, STRING_BLOCK_BREAKING_SPEED, JADE_NEXO_BRIDGE, BETTERMODEL_FURNITURE)) {
             checkSection(config, toggle.substring(0, toggle.lastIndexOf('.')));
             if (config.isSet(toggle) && !config.isBoolean(toggle)) {
                 throw new InvalidConfigurationException(toggle + " must be true or false");
@@ -35,19 +41,12 @@ final class ModuleConfig {
     static boolean addMissingToggles(Path file) throws IOException, InvalidConfigurationException {
         var config = new YamlConfiguration();
         config.load(file.toFile());
-        boolean breakingSpeedMissing = !config.isSet(STRING_BLOCK_BREAKING_SPEED);
-        boolean jadeNexoMissing = !config.isSet(JADE_NEXO_BRIDGE);
-        if (!breakingSpeedMissing && !jadeNexoMissing) return false;
-
+        var missing = MIGRATED_TOGGLES.keySet().stream().filter(toggle -> !config.isSet(toggle)).sorted().toList();
+        if (missing.isEmpty()) return false;
         checkSection(config, "modules");
-        if (breakingSpeedMissing) {
-            checkSection(config, STRING_BLOCK_MODULE);
-            addToggle(config, STRING_BLOCK_BREAKING_SPEED,
-                    "Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.");
-        }
-        if (jadeNexoMissing) {
-            checkSection(config, JADE_NEXO_MODULE);
-            addToggle(config, JADE_NEXO_BRIDGE, "Supplies Nexo block names and icons to the JadeNexo Fabric add-on.");
+        for (String toggle : missing) {
+            checkSection(config, toggle.substring(0, toggle.lastIndexOf('.')));
+            addToggle(config, toggle, MIGRATED_TOGGLES.get(toggle));
         }
 
         Path temporary = Files.createTempFile(file.getParent(), "config-", ".tmp");

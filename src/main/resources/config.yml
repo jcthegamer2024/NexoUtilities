@@ -9,3 +9,6 @@ modules:
   jade-nexo-bridge:
     # Supplies Nexo block names and icons to the JadeNexo Fabric add-on.
     enabled: false
+  bettermodel-furniture:
+    # Enables BetterModel models and animations on Nexo furniture.
+    enabled: false
