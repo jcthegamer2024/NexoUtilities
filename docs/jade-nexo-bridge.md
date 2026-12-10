@@ -6,7 +6,7 @@ icon: link
 
 ### Setup
 
-Set `modules.jade-nexo-bridge.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Remove the standalone JadeNexoBridge jar if installed. Players retain the JadeNexo Fabric add-on. Connected players may need to reconnect to discover the query channel.
+Set `modules.jade-nexo-bridge.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Players retain the Jade-Nexo Fabric add-on. Connected players may need to reconnect to discover the query channel.
 
 ### Supported blocks
 
