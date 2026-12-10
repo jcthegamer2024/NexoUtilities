@@ -3,7 +3,7 @@ description: Documentation for the unofficial NexoUtilities addon.
 expanded: true
 icon: book-open
 ---
-
+<figure><img src=".gitbook/assets/nexoutilities-logo.png" alt="NexoUtilities" width="96"><figcaption></figcaption></figure>
 # Overview
 
 NexoUtilities is an unofficial Paper addon for Nexo that reports custom block slot usage and provides four optional modules.
