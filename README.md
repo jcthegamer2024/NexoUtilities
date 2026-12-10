@@ -1,6 +1,9 @@
 # **NexoUtilities**
 NexoUtilities is an unofficial Nexo addon for custom block mechanics and allocation reporting.
 
+[Read the documentation](docs/SUMMARY.md) for installation, commands, permissions,
+and module configuration.
+
 - Directional CustomBlock mechanic for STRINGBLOCK and CHORUSBLOCK types, with identical config syntax as the regular NOTEBLOCK nexo directional configurations. 
   Reads the allocations for all types of custom blocks currently in Nexo.![Nexo CustomBlock Utilisation ](https://cdn.modrinth.com/data/cached_images/28b119cb52e1548238c89dea57747fe1fffe7227.png)
 - A set of commands to view the current live usage of the Nexo customBlock types.
@@ -132,7 +135,8 @@ Using the same item config syntax as note blocks and chorus blocks, NexoUtilitie
 
 ![StringBlock BreakingSpeed showcase](https://cdn.modrinth.com/data/LqjEj7ka/images/d9594d979792e7861f142bca1cd5e88df8544d21.gif)
 
-By default, the module is turned off. To add the new option to your current `plugins/NexoUtilities/config.yml`, restart the server once after the upgrade. Restart the server after setting `modules.string-block-breaking-speed.enabled` to `true`.
+The module defaults to off. After setting `modules.string-block-breaking-speed.enabled`
+to `true`, run `/nexoutils reloadconfig`.
 
 ### Commands
 ```
