@@ -1,16 +1,16 @@
-# BetterModel furniture
+---
+icon: cube
+---
 
-Install BetterModel alongside Nexo. Set `modules.bettermodel-furniture.enabled`
-to `true` in `plugins/NexoUtilities/config.yml` and run
-`/nexoutils reloadconfig`. Ensure players receive BetterModel's model assets
-through its Nexo pack integration or your existing pack setup.
+# BetterModel Furniture
 
-## Models and animation states
+### Setup
 
-`bettermodel_id` selects the base blueprint. Inside Nexo's `states` section,
-use `bettermodel_type` as shown and leave `type` unset for those entries.
-Nexo parses its own `type` field and rejects BetterModel state names there.
-Run `/nexo reload all` after editing the item.
+Install BetterModel alongside Nexo. Set `modules.bettermodel-furniture.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Ensure players receive BetterModel assets through its Nexo pack integration or your existing pack setup.
+
+### Models and animation states
+
+`bettermodel_id` selects the base blueprint. In Nexo's `states` section use `bettermodel_type` and leave `type` unset for these entries. Nexo parses its own `type` field and rejects BetterModel state names there. Run `/nexo reload all` after editing.
 
 ```yaml
 terminal:
@@ -40,20 +40,14 @@ terminal:
           reset_after: 3s
 ```
 
-| `bettermodel_type` | Effect | Required configuration |
-| --- | --- | --- |
-| `ANIMATION` | Plays an animation on the base model. | Furniture `bettermodel_id` and state `animation`. |
-| `BETTERMODEL` | Swaps the model. | State `blueprint`. |
-| `BETTERMODEL_ANIM` | Swaps the model and plays an animation. | State `blueprint` and `animation`. |
+| State type         | Effect                               | Required configuration                           |
+| ------------------ | ------------------------------------ | ------------------------------------------------ |
+| `ANIMATION`        | Plays an animation on the base model | Furniture `bettermodel_id` and state `animation` |
+| `BETTERMODEL`      | Swaps the model                      | State `blueprint`                                |
+| `BETTERMODEL_ANIM` | Swaps model and plays animation      | State `blueprint` and `animation`                |
 
-Use blueprint and animation names from your BetterModel files. Nexo handles
-click cycling, `on_sneak`, conditions, `next_after`, and `reset_after`. A state
-animation starts when you enter that state. When you leave it, the animation
-stops and the next state decides which model to display. If no state supplies
-a model, the furniture returns to its base blueprint or regular Nexo item
-display.
+Use blueprint and animation names from your BetterModel files. Nexo handles click cycling, `on_sneak`, conditions, `next_after` and `reset_after`. Animations start on entering a state and stop on leaving it. The next state determines the model; if no state supplies one, furniture returns to its base blueprint or regular Nexo item display.
 
-Nexo handles placement and hitboxes. BetterModel sends the visual model to
-players as they enter the furniture's tracking range. To smoke-test it in
-game, cycle into a state, check model height and playback, then walk out of
-range and back.
+### Testing
+
+Nexo handles placement and hitboxes. BetterModel sends visuals to players entering tracking range. Cycle into a state, check model height and playback, then walk out of range and back.

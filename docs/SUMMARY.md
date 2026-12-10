@@ -1,8 +1,11 @@
 # Table of contents
 
-- [Getting started](README.md)
-- [Commands and permissions](commands.md)
-- [Directional blocks](directional-blocks.md)
-- [String block breaking speed](string-block-breaking-speed.md)
-- [JadeNexo bridge](jade-nexo-bridge.md)
-- [BetterModel furniture](bettermodel-furniture.md)
+* [Overview](README.md)
+* [Installation](installation.md)
+* [Configuration](configuration.md)
+* [Directional Blocks](directional-blocks.md)
+* [StringBlock Breaking Speed](stringblock-breaking-speed.md)
+* [JadeNexo Bridge](jade-nexo-bridge.md)
+* [BetterModel Furniture](bettermodel-furniture.md)
+* [Allocation reports](allocation-checker.md)
+* [Commands and Permissions](commands.md)
