@@ -1,5 +1,5 @@
 ---
-description: Documentation for the unofficial Nexo addon.
+description: Documentation for the unofficial NexoUtilities addon.
 expanded: true
 icon: book-open
 ---
