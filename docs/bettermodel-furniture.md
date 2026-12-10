@@ -4,11 +4,15 @@ icon: cube
 
 # BetterModel Furniture
 
-### Setup
+{% hint style="warning" %}
+**Version requirement:** This module is only available in NexoUtilities 1.4 and later.
+{% endhint %}
+
+#### Setup
 
 Install BetterModel alongside Nexo. Set `modules.bettermodel-furniture.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Ensure players receive BetterModel assets through its Nexo pack integration or your existing pack setup.
 
-### Models and animation states
+#### Models and animation states
 
 `bettermodel_id` selects the base blueprint. In Nexo's `states` section use `bettermodel_type` and leave `type` unset for these entries. Nexo parses its own `type` field and rejects BetterModel state names there. Run `/nexo reload all` after editing.
 
@@ -48,6 +52,6 @@ terminal:
 
 Use blueprint and animation names from your BetterModel files. Nexo handles click cycling, `on_sneak`, conditions, `next_after` and `reset_after`. Animations start on entering a state and stop on leaving it. The next state determines the model; if no state supplies one, furniture returns to its base blueprint or regular Nexo item display.
 
-### Testing
+#### Testing
 
 Nexo handles placement and hitboxes. BetterModel sends visuals to players entering tracking range. Cycle into a state, check model height and playback, then walk out of range and back.
