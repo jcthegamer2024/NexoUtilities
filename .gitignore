@@ -5,6 +5,10 @@ build/
 !**/src/test/**/build/
 .kotlin
 
+# Keep private agent guidance local and expose the GitBook guidance.
+/AGENTS.override.md
+!/AGENTS.md
+
 ### IntelliJ IDEA ###
 .idea/
 .idea/modules.xml
