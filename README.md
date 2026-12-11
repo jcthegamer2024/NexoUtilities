@@ -1,7 +1,7 @@
 # **NexoUtilities**
 NexoUtilities is an unofficial Nexo addon for custom block mechanics and allocation reporting.
 
-[Read the documentation](docs/SUMMARY.md) for installation, commands, permissions,
+[Read the documentation](https://ueia-1.gitbook.io/ueia-docs/plugins-nexoutilities) for installation, commands, permissions,
 and module configuration.
 
 - Directional CustomBlock mechanic for STRINGBLOCK and CHORUSBLOCK types, with identical config syntax as the regular NOTEBLOCK nexo directional configurations. 
