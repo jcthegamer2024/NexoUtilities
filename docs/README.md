@@ -1,4 +1,3 @@
-<img width="948" height="466" alt="image" src="https://github.com/user-attachments/assets/a0d59735-4402-40cc-8232-2255b985b552" />---
 description: Documentation for the unofficial NexoUtilities addon.
 expanded: true
 icon: book-open
