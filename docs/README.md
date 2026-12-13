@@ -7,7 +7,7 @@ icon: book-open
 
 <figure><img src=".gitbook/assets/nexoutilities-logo.png" alt="NexoUtilities" width="96"><figcaption></figcaption></figure>
 
-NexoUtilities is an unofficial Paper addon for Nexo that reports custom block slot usage and provides four optional modules.
+NexoUtilities is an unofficial Paper addon for Nexo that reports custom block slot usage and provides optional modules.
 
 ### Getting started
 
@@ -20,6 +20,7 @@ NexoUtilities is an unofficial Paper addon for Nexo that reports custom block sl
 * [StringBlock Breaking Speed](stringblock-breaking-speed.md)
 * [JadeNexo Bridge](jade-nexo-bridge.md)
 * [BetterModel Furniture](bettermodel-furniture.md)
+* [Furniture Block Hitboxes](furniture-block-hitboxes.md)
 
 ### Reference
 

@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities.directional;
+package org.sylvarion.nexoutilities;
 
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import org.bukkit.GameMode;
@@ -10,20 +10,19 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 @NullMarked
-final class DirectionalPickBlock {
-    private DirectionalPickBlock() {}
+public final class CustomItemPickBlock {
+    private CustomItemPickBlock() {}
 
-    static void pick(PlayerPickBlockEvent event, String parent,
-                     Function<ItemStack, @Nullable String> idOf, Supplier<@Nullable ItemStack> create) {
+    public static void pick(PlayerPickBlockEvent event, String itemId,
+                            Function<ItemStack, @Nullable String> idOf, Supplier<@Nullable ItemStack> create) {
         if (event.isCancelled()) return;
-        // Handle this before Nexo's HIGH-priority listener selects a direction-specific item.
         event.setCancelled(true);
         var player = event.getPlayer();
         var inventory = player.getInventory();
         int target = event.getTargetSlot();
         for (int slot = 0; slot < 36; slot++) {
             var item = inventory.getItem(slot);
-            if (item == null || !parent.equals(idOf.apply(item))) continue;
+            if (item == null || !itemId.equals(idOf.apply(item))) continue;
             if (slot < 9) {
                 inventory.setHeldItemSlot(slot);
             } else {

@@ -37,9 +37,11 @@ class ModuleConfigTest {
         assertEquals(false, after.get(ModuleConfig.STRING_BLOCK_BREAKING_SPEED));
         assertEquals(false, after.get(ModuleConfig.JADE_NEXO_BRIDGE));
         assertEquals(false, after.get(ModuleConfig.BETTERMODEL_FURNITURE));
+        assertEquals(false, after.get(ModuleConfig.FURNITURE_BLOCK_HITBOXES));
         after.set(ModuleConfig.STRING_BLOCK_BREAKING_SPEED, null);
         after.set("modules.jade-nexo-bridge", null);
         after.set("modules.bettermodel-furniture", null);
+        after.set("modules.furniture-block-hitboxes", null);
         assertEquals(before.saveToString(), after.saveToString());
     }
 
@@ -51,6 +53,7 @@ class ModuleConfigTest {
                   string-block-breaking-speed: {enabled: true}
                   jade-nexo-bridge: {enabled: true}
                   bettermodel-furniture: {enabled: true}
+                  furniture-block-hitboxes: {enabled: true}
                 """;
         Files.writeString(file, original);
 

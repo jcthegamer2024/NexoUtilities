@@ -7,7 +7,7 @@ icon: download
 #### Installation
 
 1. Install Nexo on your Paper server.
-2. Put the versioned NexoUtilities jar in `plugins/`.
+2. Put the NexoUtilities jar in `plugins/` (`NexoUtilities-1.4.jar` for the stable release or `NexoUtilities-1.4.2-DEV.jar` for this experimental build).
 3. Start the server to generate `plugins/NexoUtilities/config.yml`.
 4. Enable the desired modules and run `/nexoutils reloadconfig`.
 

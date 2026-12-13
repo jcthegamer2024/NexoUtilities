@@ -4,7 +4,7 @@ icon: gear
 
 # Configuration
 
-All four modules are disabled by default.
+All modules are disabled by default.
 
 ```yaml
 modules:
@@ -15,6 +15,8 @@ modules:
   jade-nexo-bridge:
     enabled: false
   bettermodel-furniture:
+    enabled: false
+  furniture-block-hitboxes:
     enabled: false
 ```
 

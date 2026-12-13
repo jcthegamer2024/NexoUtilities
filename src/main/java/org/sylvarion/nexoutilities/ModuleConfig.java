@@ -18,10 +18,12 @@ final class ModuleConfig {
     private static final String JADE_NEXO_MODULE = "modules.jade-nexo-bridge";
     static final String JADE_NEXO_BRIDGE = JADE_NEXO_MODULE + ".enabled";
     static final String BETTERMODEL_FURNITURE = "modules.bettermodel-furniture.enabled";
+    static final String FURNITURE_BLOCK_HITBOXES = "modules.furniture-block-hitboxes.enabled";
     private static final Map<String, String> MIGRATED_TOGGLES = Map.of(
             STRING_BLOCK_BREAKING_SPEED, "Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.",
             JADE_NEXO_BRIDGE, "Supplies Nexo block names and icons to the JadeNexo Fabric add-on.",
-            BETTERMODEL_FURNITURE, "Enables BetterModel models and animations on Nexo furniture.");
+            BETTERMODEL_FURNITURE, "Enables BetterModel models and animations on Nexo furniture.",
+            FURNITURE_BLOCK_HITBOXES, "Enables experimental block hitboxes on newly placed Nexo furniture.");
 
     private ModuleConfig() {}
 
@@ -29,7 +31,8 @@ final class ModuleConfig {
         var config = new YamlConfiguration();
         config.load(file.toFile());
         checkSection(config, "modules");
-        for (String toggle : List.of(DIRECTIONAL_BLOCKS, STRING_BLOCK_BREAKING_SPEED, JADE_NEXO_BRIDGE, BETTERMODEL_FURNITURE)) {
+        for (String toggle : List.of(DIRECTIONAL_BLOCKS, STRING_BLOCK_BREAKING_SPEED, JADE_NEXO_BRIDGE,
+                BETTERMODEL_FURNITURE, FURNITURE_BLOCK_HITBOXES)) {
             checkSection(config, toggle.substring(0, toggle.lastIndexOf('.')));
             if (config.isSet(toggle) && !config.isBoolean(toggle)) {
                 throw new InvalidConfigurationException(toggle + " must be true or false");

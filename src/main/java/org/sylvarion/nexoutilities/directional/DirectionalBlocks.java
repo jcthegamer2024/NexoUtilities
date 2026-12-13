@@ -23,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.sylvarion.nexoutilities.CustomItemPickBlock;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -282,7 +283,7 @@ public final class DirectionalBlocks implements Listener {
         if (mechanic == null) return;
         String parent = pickParents.parent(mechanic.getItemID());
         if (parent == null) return;
-        DirectionalPickBlock.pick(event, parent, NexoItems::idFromItem, () -> NexoItems.createItem(parent));
+        CustomItemPickBlock.pick(event, parent, NexoItems::idFromItem, () -> NexoItems.createItem(parent));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

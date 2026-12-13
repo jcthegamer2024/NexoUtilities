@@ -7,5 +7,6 @@
 * [StringBlock Breaking Speed](stringblock-breaking-speed.md)
 * [JadeNexo Bridge](jade-nexo-bridge.md)
 * [BetterModel Furniture](bettermodel-furniture.md)
+* [Furniture Block Hitboxes](furniture-block-hitboxes.md)
 * [Allocation reports](allocation-checker.md)
 * [Commands and Permissions](commands.md)

@@ -12,6 +12,7 @@ import org.sylvarion.nexoutilities.allocations.BlockAllocationsCommand;
 import org.sylvarion.nexoutilities.bettermodel.BetterModelFurniture;
 import org.sylvarion.nexoutilities.breaking.StringBlockBreakingSpeed;
 import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
+import org.sylvarion.nexoutilities.furniture.FurnitureBlockHitboxes;
 import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ public final class NexoUtilities extends JavaPlugin {
     private JadeNexoBridge jadeNexoBridge;
     private DirectionalBlocks directionalBlocks;
     private BetterModelFurniture betterModelFurniture;
+    private FurnitureBlockHitboxes furnitureBlockHitboxes;
 
     @Override
     public void onEnable() {
@@ -42,6 +44,8 @@ public final class NexoUtilities extends JavaPlugin {
         } catch (Exception | LinkageError exception) {
             getLogger().log(Level.SEVERE, "Could not initialize directional block module", exception);
         }
+        furnitureBlockHitboxes = new FurnitureBlockHitboxes(this);
+        getServer().getPluginManager().registerEvents(furnitureBlockHitboxes, this);
         applyModules(getConfig());
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register("nexoutils", "View Nexo block allocations or reload NexoUtilities",
@@ -65,6 +69,7 @@ public final class NexoUtilities extends JavaPlugin {
     }
 
     private boolean applyModules(ConfigurationSection config) {
+        furnitureBlockHitboxes.setEnabled(config.getBoolean(ModuleConfig.FURNITURE_BLOCK_HITBOXES));
         boolean breakingSpeed = config.getBoolean(ModuleConfig.STRING_BLOCK_BREAKING_SPEED);
         if (breakingSpeed && stringBlockBreakingSpeed == null) {
             stringBlockBreakingSpeed = new StringBlockBreakingSpeed(this);

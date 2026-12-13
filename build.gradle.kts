@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "org.sylvarion"
-version = "1.4-BETA"
+version = "1.4.2-DEV"
 
 repositories {
     mavenCentral()
@@ -16,6 +16,7 @@ dependencies {
     // Compile against the minimum supported API to keep one jar for 1.21.10 through 26.3.
     compileOnly("io.papermc.paper:paper-api:1.21.10-R0.1-SNAPSHOT")
     compileOnly("com.nexomc:nexo:1.30.2") { isTransitive = false }
+    compileOnly("com.nexomc:protectionlib:1.0.8") { isTransitive = false }
     compileOnly("it.unimi.dsi:fastutil:8.5.15")
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.3.20")
     // Compile against the Java 21 BetterModel API shared by the 2.x and 3.x lines.

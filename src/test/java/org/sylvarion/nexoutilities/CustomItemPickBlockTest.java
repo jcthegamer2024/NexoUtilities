@@ -1,4 +1,4 @@
-package org.sylvarion.nexoutilities.directional;
+package org.sylvarion.nexoutilities;
 
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import org.bukkit.GameMode;
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.mockito.Mockito.*;
 
-class DirectionalPickBlockTest {
+class CustomItemPickBlockTest {
     private final Player player = mock(Player.class);
     private final PlayerInventory inventory = mock(PlayerInventory.class);
     private final PlayerPickBlockEvent event = mock(PlayerPickBlockEvent.class);
@@ -25,7 +25,7 @@ class DirectionalPickBlockTest {
     void creativeCreatesBaseItemInsteadOfHiddenVariant() {
         setup(GameMode.CREATIVE);
         var base = mock(ItemStack.class);
-        DirectionalPickBlock.pick(event, "base", item -> "hidden-east", () -> base);
+        CustomItemPickBlock.pick(event, "base", item -> "hidden-east", () -> base);
         verify(event).setCancelled(true);
         verify(inventory).setItem(2, base);
         verify(inventory).setHeldItemSlot(2);
@@ -36,7 +36,7 @@ class DirectionalPickBlockTest {
         setup(GameMode.CREATIVE);
         var base = mock(ItemStack.class);
         when(inventory.getItem(5)).thenReturn(base);
-        DirectionalPickBlock.pick(event, "base", item -> "base", () -> { throw new AssertionError("Must not create another stack"); });
+        CustomItemPickBlock.pick(event, "base", item -> "base", () -> { throw new AssertionError("Must not create another stack"); });
         verify(inventory).setHeldItemSlot(5);
         verify(inventory, never()).setItem(anyInt(), any());
     }
@@ -48,7 +48,7 @@ class DirectionalPickBlockTest {
         var displaced = mock(ItemStack.class);
         when(inventory.getItem(14)).thenReturn(base);
         when(inventory.getItem(2)).thenReturn(displaced);
-        DirectionalPickBlock.pick(event, "base", item -> item == base ? "base" : "other",
+        CustomItemPickBlock.pick(event, "base", item -> item == base ? "base" : "other",
                 () -> { throw new AssertionError("Survival must not create items"); });
         verify(inventory).setItem(2, base);
         verify(inventory).setItem(14, displaced);
@@ -58,7 +58,7 @@ class DirectionalPickBlockTest {
     @Test
     void survivalWithoutBaseDoesNotCreateOrReplaceItems() {
         setup(GameMode.SURVIVAL);
-        DirectionalPickBlock.pick(event, "base", item -> "hidden-east",
+        CustomItemPickBlock.pick(event, "base", item -> "hidden-east",
                 () -> { throw new AssertionError("Survival must not create items"); });
         verify(event).setCancelled(true);
         verify(inventory, never()).setItem(anyInt(), any());
@@ -68,7 +68,7 @@ class DirectionalPickBlockTest {
     @Test
     void cancelledPickIsUntouched() {
         when(event.isCancelled()).thenReturn(true);
-        DirectionalPickBlock.pick(event, "base", item -> "base",
+        CustomItemPickBlock.pick(event, "base", item -> "base",
                 () -> { throw new AssertionError("Cancelled pick must not create items"); });
         verifyNoInteractions(player, inventory);
         verify(event, never()).setCancelled(anyBoolean());

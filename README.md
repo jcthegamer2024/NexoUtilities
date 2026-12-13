@@ -10,6 +10,7 @@ and module configuration.
 - Optional custom breaking speeds for STRINGBLOCK types.
 - Optional server-side integration for the JadeNexo Fabric add-on.
 - Optional BetterModel furniture and animation states.
+- Experimental [slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
 
 ## Reloading module settings
 
