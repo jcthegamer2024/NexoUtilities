@@ -1,4 +1,5 @@
 name: NexoUtilities
+authors: [JC]
 version: '${version}'
 main: org.sylvarion.nexoutilities.NexoUtilities
 api-version: '1.21.10'

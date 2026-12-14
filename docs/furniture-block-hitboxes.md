@@ -45,6 +45,8 @@ example_furniture:
     furniture:
       hardness: 3
       hitbox:
+        barriers:
+          - 2,0,0
         petrified_oak_slab_bottom:
           - 0,0,0
         petrified_oak_slab_top:
@@ -55,8 +57,8 @@ For furniture with uniformly lower-half collision, keep only `petrified_oak_slab
 
 * Append `_bottom` or `_top` to a vanilla slab material name. You can use either half alone or combine them at different positions.
 * Supply at least one integer `x,y,z` offset. Use one list entry per block. The offsets rotate with the furniture when placed.
-* Keep every target in the furniture's chunk and within the world's build height. Each target must be air and the player must have permission to build there.
-* Use only slab keys in this `hitbox` section. Combining them with Nexo's native hitboxes cancels placement.
+* Keep every slab target in the furniture's chunk and within the world's build height. Each slab target must be air and the player must have permission to build there.
+* Use Nexo's `barrier` or `barriers` keys alongside slab keys to combine full-block and half-block collision. Each slab must occupy a different block from every barrier after rotation. Overlapping positions cancel placement. Nexo handles barrier placement and removal.
 * In NexoUtilities 1.5.2 and later, furniture placed on a bottom slab stays aligned with the configured hitbox in the block above. Stacking two bottom-slab hitboxes leaves a half-block gap. For pieces placed before this correction, break and re-place them to update their alignment.
 
 ### Apply and test

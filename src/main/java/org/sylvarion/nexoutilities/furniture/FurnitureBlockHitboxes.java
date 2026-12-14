@@ -51,6 +51,7 @@ import java.util.UUID;
 public final class FurnitureBlockHitboxes implements Listener {
     private static final Set<String> NATIVE_KEYS = Set.of(
             "barrier", "barriers", "interaction", "interactions", "shulker", "shulkers", "ghast", "ghasts");
+    private static final Set<String> BARRIER_KEYS = Set.of("barrier", "barriers");
     private static final String BLOCK_KEY_PREFIX = "furniture_hitbox/";
     private static final NamespacedKey NEXO_PLACED_OFFSET = new NamespacedKey("nexo", "placed_offset");
 
@@ -87,7 +88,7 @@ public final class FurnitureBlockHitboxes implements Listener {
         ItemDisplay base = event.getBaseEntity();
         Map<Block, Slab> blocks;
         try {
-            blocks = resolveBlocks(section, base);
+            blocks = resolveBlocks(section, base, event.getMechanic());
         } catch (IllegalArgumentException exception) {
             event.setCancelled(true);
             plugin.getLogger().warning("Invalid block hitbox for " + event.getMechanic().getItemID()
@@ -148,10 +149,15 @@ public final class FurnitureBlockHitboxes implements Listener {
         }
     }
 
-    private Map<Block, Slab> resolveBlocks(ConfigurationSection section, ItemDisplay base) {
+    private Map<Block, Slab> resolveBlocks(ConfigurationSection section, ItemDisplay base, FurnitureMechanic mechanic) {
         var origin = base.getLocation();
+        Set<BlockLocation> barriers = new HashSet<>();
+        for (var location : mechanic.getHitbox().barrierLocations(origin, origin.getYaw())) {
+            barriers.add(new BlockLocation(location));
+        }
         Map<Block, Slab> blocks = new LinkedHashMap<>();
         for (String key : section.getKeys(false)) {
+            if (BARRIER_KEYS.contains(key)) continue;
             String name = key.toLowerCase(java.util.Locale.ROOT);
             Material material = Material.matchMaterial(name.replaceFirst("_(top|bottom)$", ""));
             if (material == null || !material.isBlock() || !(material.createBlockData() instanceof Slab slab)
@@ -176,6 +182,9 @@ public final class FurnitureBlockHitboxes implements Listener {
                         || target.getBlockY() < origin.getWorld().getMinHeight()
                         || target.getBlockY() >= origin.getWorld().getMaxHeight()) {
                     throw new IllegalArgumentException("hitboxes must remain in the furniture's chunk and within build height");
+                }
+                if (barriers.contains(new BlockLocation(target))) {
+                    throw new IllegalArgumentException("slab and barrier hitboxes overlap after rotation at offset " + offset);
                 }
                 if (blocks.putIfAbsent(target.getBlock(), slab) != null) {
                     throw new IllegalArgumentException("multiple hitboxes resolve to the same block");

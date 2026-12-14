@@ -8,6 +8,9 @@ icon: cube
 **Version requirement:** This module is only available in NexoUtilities 1.4 and later.
 {% endhint %}
 
+The module was tested on Paper 26.3 with BetterModel 3.8.0 and Nexo 1.31.
+BetterModel 3.8.0 fails to start on Paper 26.4 alpha build 61.
+
 #### Setup
 
 Install BetterModel alongside Nexo. Set `modules.bettermodel-furniture.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Ensure players receive BetterModel assets through its Nexo pack integration or your existing pack setup.
