@@ -89,6 +89,29 @@ class JadeNexoBridgeTest {
     }
 
     @Test
+    void onlyQueriesCarpentryCarriersWhilePluginIsEnabled() {
+        bridge.start();
+        String stairs = "minecraft:waxed_cut_copper_stairs[facing=east,half=top,shape=straight,waterlogged=false]";
+        query(newPlayer(), stairs);
+        assertTrue(encodings.isEmpty());
+        when(server.getPluginManager().isPluginEnabled("Carpentry")).thenReturn(true);
+        query(newPlayer(), stairs.replace("waxed_", ""));
+        query(newPlayer(), "minecraft:waxed_copper_bulb[lit=false,powered=false]");
+        assertTrue(encodings.isEmpty());
+        query(newPlayer(), stairs);
+        encodings.remove().run();
+        deliver.run();
+        query(newPlayer(), "minecraft:waxed_weathered_copper_grate[waterlogged=false]");
+        query(newPlayer(), "minecraft:waxed_oxidized_lightning_rod[facing=up,powered=false,waterlogged=false]");
+        assertEquals(2, encodings.size());
+        when(server.getPluginManager().isPluginEnabled("Carpentry")).thenReturn(false);
+        Player player = newPlayer();
+        query(player, stairs);
+        verify(player, never()).sendPluginMessage(any(), anyString(), any());
+        bridge.stop();
+    }
+
+    @Test
     void capsUncachedLookupsPerTickAndPendingEncodingsAcrossPlayers() {
         bridge.start();
         for (int tick = 0; tick < 9; tick++) {

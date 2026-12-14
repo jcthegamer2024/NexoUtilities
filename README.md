@@ -42,6 +42,9 @@ so the client discovers the query channel. It uses the existing plugin-message p
 for Nexo note, string and chorus blocks, including with FULL resource-pack
 obfuscation. Directional note blocks use the parent item's name and icon.
 
+With Carpentry enabled, the bridge also resolves its custom copper blocks
+through Nexo. Players need a [Jade-Nexo client build with Carpentry support](docs/jade-nexo-bridge.md#carpentry).
+
 For a smoke check, use JadeNexo to look at all three block types and a rotated
 note block with an obfuscated pack applied. Disable the module and reload the config to
 verify the client can no longer query it.

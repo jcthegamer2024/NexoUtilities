@@ -21,3 +21,11 @@ Set `modules.jade-nexo-bridge.enabled` to `true` in `plugins/NexoUtilities/confi
 ##### Supported blocks
 
 The bridge supplies names and icons directly from Nexo for custom note, string and chorus blocks, including FULL resource-pack obfuscation. Directional note blocks use the parent item's name and icon.
+
+##### Carpentry
+
+If your server runs Carpentry, the bridge also looks up custom stairs, slabs, doors, trapdoors, grates, lanterns, bars, chains and lightning rods. It uses the name and item model assigned by Nexo. For example, a waxed cut copper stair assigned to Ashen Oak Stairs appears as **Ashen Oak Stairs** in Jade.
+
+Players need a Jade-Nexo Fabric build with Carpentry support. The original v1.0.0 download above only queries note, string and chorus blocks. Replace the old add-on jar and restart Minecraft. On the server, enable the JadeNexo Bridge as described above. Carpentry support activates automatically when the plugin is enabled.
+
+Jade keeps its vanilla tooltip for unassigned states and on servers without Carpentry.

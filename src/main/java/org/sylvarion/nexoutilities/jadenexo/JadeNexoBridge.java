@@ -11,6 +11,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.logging.Level;
+import java.util.regex.Pattern;
 
 import com.nexomc.nexo.api.NexoBlocks;
 import com.nexomc.nexo.api.NexoItems;
@@ -34,6 +35,8 @@ public final class JadeNexoBridge implements Listener, PluginMessageListener {
     static final String REPLY = "jadenexo:block_reply_v1";
     private static final Set<String> SUPPORTED = Set.of(
             "minecraft:note_block", "minecraft:tripwire", "minecraft:chorus_plant");
+    private static final Pattern CARPENTRY = Pattern.compile("minecraft:waxed_(?:exposed_|weathered_|oxidized_)?"
+            + "(?:cut_copper_(?:stairs|slab)|copper_(?:door|trapdoor|grate|lantern|bars|chain)|lightning_rod)");
     private static final int MAX_CACHE_SIZE = 2048;
     private static final int MAX_LOOKUPS_PER_TICK = 4;
     private static final int MAX_PENDING = 32;
@@ -101,9 +104,13 @@ public final class JadeNexoBridge implements Listener, PluginMessageListener {
 
         String state = new String(bytes, StandardCharsets.UTF_8);
         int properties = state.indexOf('[');
-        if (properties < 0 || !SUPPORTED.contains(state.substring(0, properties)) || state.indexOf('\0') >= 0) {
+        if (properties < 0 || state.indexOf('\0') >= 0) {
             return;
         }
+        String block = state.substring(0, properties);
+        // Carpentry registers its waxed states with Nexo's custom block registry.
+        if (!SUPPORTED.contains(block) && !(CARPENTRY.matcher(block).matches()
+                && plugin.getServer().getPluginManager().isPluginEnabled("Carpentry"))) return;
 
         CachedReply cached = replies.get(state);
         if (cached != null && now - cached.createdAt() < CACHE_LIFETIME) {
