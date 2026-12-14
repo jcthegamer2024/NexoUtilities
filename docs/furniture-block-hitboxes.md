@@ -2,13 +2,35 @@
 icon: cube
 ---
 
-# Furniture Block Hitboxes
+# Slab Hitboxes for Furniture
 
-**Version requirement:** NexoUtilities `1.4.1-DEV`.
+Use vanilla slabs to give Nexo furniture half-block collision. A bottom slab makes a low platform. A top slab in the next block creates a step up to full block height. Both slabs belong to the same furniture item.
 
-This experimental module adds real vanilla slab blocks to newly player-placed Nexo furniture. A slab supplies its normal collision shape and mining time, and uses the block model from the active resource pack. Mining a hitbox runs Nexo's furniture break event and removal API. Right-clicking forwards the interaction to Nexo's furniture listeners.
+{% hint style="warning" %}
+The bundled resource pack makes **all petrified oak slabs** transparent, including ordinary builds and double slabs. To keep your current slab models, set `auto_inject_pack` to `false` before enabling the module.
+{% endhint %}
 
-Set `modules.furniture-block-hitboxes.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Add the slab material and its list of integer offsets to the Nexo item, then run `/nexo reload all`.
+### Enable the module
+
+Install [Nexo and NexoUtilities on Paper](installation.md). In `plugins/NexoUtilities/config.yml`, edit `slab_hitboxes` under the existing `modules` section.
+
+```yaml
+modules:
+  slab_hitboxes:
+    enabled: true
+    auto_inject_pack: true
+```
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `false` | Set to `true` to add slab hitboxes when players place furniture. |
+| `auto_inject_pack` | `true` | Optional. Installs `nu_resources.zip` in `plugins/Nexo/pack/external_packs/` while the module is enabled. |
+
+If you use the bundled pack, set `Pack.import.external_packs` to `true` in `plugins/Nexo/settings.yml`. Other slab materials use their usual models. Collision works with either pack setting.
+
+### Define the hitbox
+
+Add `hitbox` under `Mechanics.furniture` in your Nexo item file. This conveyor has a lower half at its origin and an upper half one block along its local X axis. Replace the example model and item model IDs with your own.
 
 ```yaml
 conveyor_tier_1:
@@ -20,12 +42,45 @@ conveyor_tier_1:
   Mechanics:
     furniture:
       hitbox:
-        petrified_oak_slab:
+        petrified_oak_slab_bottom:
           - 0,0,0
+        petrified_oak_slab_top:
+          - 1,0,0
 ```
 
-Use a vanilla slab material name and at least one offset relative to the furniture. Slabs use their default bottom-half block state. Offsets rotate with the initial furniture orientation and must stay within its chunk. Every target must be air, and the player must have build access there.
+For a flat conveyor, keep only `petrified_oak_slab_bottom` and list both offsets under it.
 
-From `1.4.2-DEV`, middle-clicking an owned slab picks its Nexo furniture item. Creative can create a copy, while survival only selects or moves a stack already in the player's inventory. This also works for existing slab hitboxes when new placements are disabled.
+* Append `_bottom` or `_top` to a vanilla slab material name. You can use either half alone or combine them at different positions.
+* Supply at least one integer `x,y,z` offset. Use one list entry per block. The offsets rotate with the furniture when placed.
+* Keep every target in the furniture's chunk and within the world's build height. Each target must be air and the player must have permission to build there.
+* Use only slab keys in this `hitbox` section. Combining them with Nexo's native hitboxes cancels placement.
 
-Use these keys on their own under `hitbox`. This module supports manual floor placement. Native hitbox combinations, rotation after placement, and furniture placed programmatically are outside its experimental scope. Replace existing furniture to apply new offsets. Keep the addon installed while any slab hitboxes remain in the world. Disabling the toggle stops new slab placement and keeps break, interaction, and cleanup handling for existing hitboxes.
+### Apply and test
+
+1. Run [`/nexoutils reloadconfig`](commands.md) to apply the module settings and update the external pack files.
+2. Run `/nexo reload all` to load the item definition and rebuild the resource pack. Make sure players accept the updated pack.
+3. Place the furniture on the floor in an open area. Walk across the conveyor to check the half-block step. Changes to the hitbox layout apply to new placements, so break and place an existing conveyor again to update it.
+
+The module supports player placement on the floor. Plan the orientation before placing the furniture. Rotation after placement and placement through another plugin's API are unsupported.
+
+### Interacting with furniture
+
+| Action | Result |
+| --- | --- |
+| Right-click either slab | Sends the interaction to Nexo for the whole furniture item. |
+| Middle-click either slab | Picks the furniture item. Survival selects an existing stack or moves it into the hotbar. Creative can create a copy. |
+| Mine either slab | Uses the slab's mining time. If protection checks pass and the Nexo break event succeeds, Nexo handles furniture removal and drops. The addon clears all linked slabs. |
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Furniture appears but you can walk through it | Check `modules.slab_hitboxes.enabled`, run both reload commands in order and place a fresh item. |
+| Placement fails near a chunk border | Move the item further inside the chunk. Check that the rotated offsets are distinct, clear and within the same chunk. |
+| The slab is visible through the model | Check both pack settings and confirm that Nexo imports `nu_resources.zip`. If the server log reports a conflicting zip, choose which pack to keep. The addon preserves manually installed or edited files. |
+
+### Disabling the module
+
+Set `enabled` to `false` and run both reload commands. Existing slabs stay linked to their furniture and still support interaction, pick-block and removal. Turning off either setting removes the addon's managed pack copy, so existing petrified oak slabs may become visible again.
+
+Before uninstalling NexoUtilities, remove furniture that uses slab hitboxes while the addon is still installed. The slabs are real world blocks and can remain behind without the addon's cleanup handler.

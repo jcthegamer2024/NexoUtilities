@@ -7,9 +7,9 @@ icon: download
 #### Installation
 
 1. Install Nexo on your Paper server.
-2. Put the NexoUtilities jar in `plugins/` (`NexoUtilities-1.4.jar` for the stable release or `NexoUtilities-1.4.2-DEV.jar` for this experimental build).
+2. With the server stopped, put the NexoUtilities release jar in `plugins/`. If you build from source, use the jar without the `-plain` suffix.
 3. Start the server to generate `plugins/NexoUtilities/config.yml`.
-4. Enable the desired modules and run `/nexoutils reloadconfig`.
+4. Enable the desired [modules](configuration.md) and run `/nexoutils reloadconfig`. For [slab hitboxes](furniture-block-hitboxes.md), choose your resource pack settings before enabling the module.
 
 #### Compatibility
 

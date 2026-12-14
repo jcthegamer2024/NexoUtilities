@@ -10,7 +10,7 @@ and module configuration.
 - Optional custom breaking speeds for STRINGBLOCK types.
 - Optional server-side integration for the JadeNexo Fabric add-on.
 - Optional BetterModel furniture and animation states.
-- Experimental [slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
+- Optional [top and bottom slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
 
 ## Reloading module settings
 
@@ -20,6 +20,14 @@ from the console or with the `nexoutils.command.reloadconfig` permission
 After enabling it, run `/nexo reload all` to prepare the variants and update
 the resource pack. The string block breaking speed and JadeNexo toggles take
 effect as soon as the config reloads.
+
+## Slab hitboxes for furniture
+
+Set `modules.slab_hitboxes.enabled` to `true` in `plugins/NexoUtilities/config.yml`.
+The bundled pack makes **all petrified oak slabs** transparent. Set
+`modules.slab_hitboxes.auto_inject_pack` to `false` to keep your own models.
+Follow the [conveyor example](docs/furniture-block-hitboxes.md) to define the
+slab positions, then run `/nexoutils reloadconfig` followed by `/nexo reload all`.
 
 ## JadeNexo bridge
 
