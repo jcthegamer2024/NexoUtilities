@@ -37,11 +37,12 @@ class ModuleConfigTest {
         assertEquals(false, after.get(ModuleConfig.STRING_BLOCK_BREAKING_SPEED));
         assertEquals(false, after.get(ModuleConfig.JADE_NEXO_BRIDGE));
         assertEquals(false, after.get(ModuleConfig.BETTERMODEL_FURNITURE));
-        assertEquals(false, after.get(ModuleConfig.FURNITURE_BLOCK_HITBOXES));
+        assertEquals(false, after.get(ModuleConfig.SLAB_HITBOXES));
+        assertEquals(true, after.get(ModuleConfig.AUTO_INJECT_PACK));
         after.set(ModuleConfig.STRING_BLOCK_BREAKING_SPEED, null);
         after.set("modules.jade-nexo-bridge", null);
         after.set("modules.bettermodel-furniture", null);
-        after.set("modules.furniture-block-hitboxes", null);
+        after.set("modules.slab_hitboxes", null);
         assertEquals(before.saveToString(), after.saveToString());
     }
 
@@ -53,12 +54,25 @@ class ModuleConfigTest {
                   string-block-breaking-speed: {enabled: true}
                   jade-nexo-bridge: {enabled: true}
                   bettermodel-furniture: {enabled: true}
-                  furniture-block-hitboxes: {enabled: true}
+                  slab_hitboxes: {enabled: true, auto_inject_pack: false}
                 """;
         Files.writeString(file, original);
 
         assertFalse(ModuleConfig.addMissingToggles(file));
         assertEquals(original, Files.readString(file));
+    }
+
+    @Test
+    void migratesExistingHitboxesAndValidatesPackToggle() throws Exception {
+        Path file = directory.resolve("config.yml");
+        Files.writeString(file, "modules: {furniture-block-hitboxes: {enabled: true}}");
+        assertTrue(ModuleConfig.addMissingToggles(file));
+        var config = ModuleConfig.readToggles(file);
+        assertTrue(config.getBoolean(ModuleConfig.SLAB_HITBOXES));
+        assertTrue(config.getBoolean(ModuleConfig.AUTO_INJECT_PACK));
+        assertFalse(ModuleConfig.addMissingToggles(file));
+        Files.writeString(file, "modules: {slab_hitboxes: {auto_inject_pack: invalid}}");
+        assertThrows(InvalidConfigurationException.class, () -> ModuleConfig.readToggles(file));
     }
 
     @Test

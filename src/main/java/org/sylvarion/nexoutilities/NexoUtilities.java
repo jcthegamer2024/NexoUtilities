@@ -69,7 +69,8 @@ public final class NexoUtilities extends JavaPlugin {
     }
 
     private boolean applyModules(ConfigurationSection config) {
-        furnitureBlockHitboxes.setEnabled(config.getBoolean(ModuleConfig.FURNITURE_BLOCK_HITBOXES));
+        furnitureBlockHitboxes.configure(config.getBoolean(ModuleConfig.SLAB_HITBOXES),
+                config.getBoolean(ModuleConfig.AUTO_INJECT_PACK, true));
         boolean breakingSpeed = config.getBoolean(ModuleConfig.STRING_BLOCK_BREAKING_SPEED);
         if (breakingSpeed && stringBlockBreakingSpeed == null) {
             stringBlockBreakingSpeed = new StringBlockBreakingSpeed(this);

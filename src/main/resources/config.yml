@@ -12,6 +12,8 @@ modules:
   bettermodel-furniture:
     # Enables BetterModel models and animations on Nexo furniture.
     enabled: false
-  furniture-block-hitboxes:
-    # Enables experimental block hitboxes on newly placed Nexo furniture.
+  slab_hitboxes:
+    # Enables slab hitboxes on newly placed Nexo furniture.
     enabled: false
+    # Install nu_resources.zip in Nexo's external packs while enabled.
+    auto_inject_pack: true

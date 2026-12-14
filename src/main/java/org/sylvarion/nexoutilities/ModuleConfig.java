@@ -18,12 +18,15 @@ final class ModuleConfig {
     private static final String JADE_NEXO_MODULE = "modules.jade-nexo-bridge";
     static final String JADE_NEXO_BRIDGE = JADE_NEXO_MODULE + ".enabled";
     static final String BETTERMODEL_FURNITURE = "modules.bettermodel-furniture.enabled";
-    static final String FURNITURE_BLOCK_HITBOXES = "modules.furniture-block-hitboxes.enabled";
+    private static final String LEGACY_HITBOXES = "modules.furniture-block-hitboxes.enabled";
+    static final String SLAB_HITBOXES = "modules.slab_hitboxes.enabled";
+    static final String AUTO_INJECT_PACK = "modules.slab_hitboxes.auto_inject_pack";
     private static final Map<String, String> MIGRATED_TOGGLES = Map.of(
             STRING_BLOCK_BREAKING_SPEED, "Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.",
             JADE_NEXO_BRIDGE, "Supplies Nexo block names and icons to the JadeNexo Fabric add-on.",
             BETTERMODEL_FURNITURE, "Enables BetterModel models and animations on Nexo furniture.",
-            FURNITURE_BLOCK_HITBOXES, "Enables experimental block hitboxes on newly placed Nexo furniture.");
+            SLAB_HITBOXES, "Enables slab hitboxes on newly placed Nexo furniture.",
+            AUTO_INJECT_PACK, "Install nu_resources.zip in Nexo's external packs while enabled.");
 
     private ModuleConfig() {}
 
@@ -32,20 +35,32 @@ final class ModuleConfig {
         config.load(file.toFile());
         checkSection(config, "modules");
         for (String toggle : List.of(DIRECTIONAL_BLOCKS, STRING_BLOCK_BREAKING_SPEED, JADE_NEXO_BRIDGE,
-                BETTERMODEL_FURNITURE, FURNITURE_BLOCK_HITBOXES)) {
+                BETTERMODEL_FURNITURE, SLAB_HITBOXES, AUTO_INJECT_PACK)) {
             checkSection(config, toggle.substring(0, toggle.lastIndexOf('.')));
             if (config.isSet(toggle) && !config.isBoolean(toggle)) {
                 throw new InvalidConfigurationException(toggle + " must be true or false");
             }
         }
+        if (!config.isSet(SLAB_HITBOXES) && config.isSet(LEGACY_HITBOXES)) {
+            if (!config.isBoolean(LEGACY_HITBOXES)) {
+                throw new InvalidConfigurationException(LEGACY_HITBOXES + " must be true or false");
+            }
+            config.set(SLAB_HITBOXES, config.getBoolean(LEGACY_HITBOXES));
+            config.setComments(SLAB_HITBOXES, config.getComments(LEGACY_HITBOXES));
+        }
         return config;
     }
 
     static boolean addMissingToggles(Path file) throws IOException, InvalidConfigurationException {
-        var config = new YamlConfiguration();
-        config.load(file.toFile());
+        var config = readToggles(file);
+        boolean migrated = config.isBoolean(LEGACY_HITBOXES);
+        if (migrated) {
+            config.set(LEGACY_HITBOXES, null);
+            var legacy = config.getConfigurationSection("modules.furniture-block-hitboxes");
+            if (legacy != null && legacy.getKeys(false).isEmpty()) config.set("modules.furniture-block-hitboxes", null);
+        }
         var missing = MIGRATED_TOGGLES.keySet().stream().filter(toggle -> !config.isSet(toggle)).sorted().toList();
-        if (missing.isEmpty()) return false;
+        if (missing.isEmpty() && !migrated) return false;
         checkSection(config, "modules");
         for (String toggle : missing) {
             checkSection(config, toggle.substring(0, toggle.lastIndexOf('.')));
@@ -73,7 +88,7 @@ final class ModuleConfig {
     }
 
     private static void addToggle(YamlConfiguration config, String path, String comment) {
-        config.set(path, false);
+        config.set(path, path.equals(AUTO_INJECT_PACK));
         config.setComments(path, List.of(comment));
     }
 }

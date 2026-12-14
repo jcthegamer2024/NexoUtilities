@@ -59,8 +59,18 @@ public final class FurnitureBlockHitboxes implements Listener {
         this.ownedKey = new NamespacedKey(plugin, "furniture_hitbox");
     }
 
-    public void setEnabled(boolean enabled) {
+    public void configure(boolean enabled, boolean autoInjectPack) {
         this.enabled = enabled;
+        var nexo = plugin.getServer().getPluginManager().getPlugin("Nexo");
+        if (nexo == null) return;
+        try {
+            if (SlabResourcePack.sync(plugin.getDataFolder().toPath(), nexo.getDataFolder().toPath(),
+                    enabled && autoInjectPack)) {
+                plugin.getLogger().info("Slab external pack changed. Run /nexo reload all to regenerate the pack.");
+            }
+        } catch (java.io.IOException exception) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not update Nexo's slab resource pack", exception);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -70,7 +80,7 @@ public final class FurnitureBlockHitboxes implements Listener {
         if (section == null || section.getKeys(false).stream().allMatch(NATIVE_KEYS::contains)) return;
 
         ItemDisplay base = event.getBaseEntity();
-        Map<Block, Material> blocks;
+        Map<Block, Slab> blocks;
         try {
             blocks = resolveBlocks(section, base);
         } catch (IllegalArgumentException exception) {
@@ -103,22 +113,24 @@ public final class FurnitureBlockHitboxes implements Listener {
             }
             var data = base.getLocation().getChunk().getPersistentDataContainer();
             base.getPersistentDataContainer().set(ownedKey, PersistentDataType.BOOLEAN, true);
-            blocks.forEach((block, material) -> {
-                data.set(blockKey(block), PersistentDataType.STRING, base.getUniqueId() + " " + material.name());
-                block.setType(material, false);
+            blocks.forEach((block, slab) -> {
+                data.set(blockKey(block), PersistentDataType.STRING, base.getUniqueId() + " " + slab.getMaterial().name());
+                block.setBlockData(slab, false);
             });
         });
     }
 
-    private Map<Block, Material> resolveBlocks(ConfigurationSection section, ItemDisplay base) {
+    private Map<Block, Slab> resolveBlocks(ConfigurationSection section, ItemDisplay base) {
         var origin = base.getLocation();
-        Map<Block, Material> blocks = new LinkedHashMap<>();
+        Map<Block, Slab> blocks = new LinkedHashMap<>();
         for (String key : section.getKeys(false)) {
-            Material material = Material.matchMaterial(key);
-            if (material == null || !material.isBlock() || !(material.createBlockData() instanceof Slab)
+            String name = key.toLowerCase(java.util.Locale.ROOT);
+            Material material = Material.matchMaterial(name.replaceFirst("_(top|bottom)$", ""));
+            if (material == null || !material.isBlock() || !(material.createBlockData() instanceof Slab slab)
                     || !section.isList(key)) {
                 throw new IllegalArgumentException("expected a slab material with a list of x,y,z offsets at " + key);
             }
+            slab.setType(name.endsWith("_top") ? Slab.Type.TOP : Slab.Type.BOTTOM);
             for (Object value : section.getList(key)) {
                 if (!(value instanceof String offset) || !offset.matches("-?\\d+,\\s*-?\\d+,\\s*-?\\d+")) {
                     throw new IllegalArgumentException("expected an x,y,z offset at " + key);
@@ -137,7 +149,7 @@ public final class FurnitureBlockHitboxes implements Listener {
                         || target.getBlockY() >= origin.getWorld().getMaxHeight()) {
                     throw new IllegalArgumentException("hitboxes must remain in the furniture's chunk and within build height");
                 }
-                if (blocks.putIfAbsent(target.getBlock(), material) != null) {
+                if (blocks.putIfAbsent(target.getBlock(), slab) != null) {
                     throw new IllegalArgumentException("multiple hitboxes resolve to the same block");
                 }
             }
