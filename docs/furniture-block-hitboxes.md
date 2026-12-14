@@ -4,6 +4,8 @@ icon: cube
 
 # Slab Hitboxes for Furniture
 
+Slab hitboxes are available in NexoUtilities 1.5 and later.
+
 Use vanilla slabs to give Nexo furniture half-block collision. A bottom slab makes a low platform. A top slab in the next block creates a step up to full block height. Both slabs belong to the same furniture item.
 
 {% hint style="warning" %}
