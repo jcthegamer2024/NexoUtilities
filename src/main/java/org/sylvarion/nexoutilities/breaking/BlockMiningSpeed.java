@@ -1,7 +1,7 @@
 package org.sylvarion.nexoutilities.breaking;
 
 import com.nexomc.nexo.api.NexoBlocks;
-import com.nexomc.nexo.mechanics.custom_block.stringblock.StringBlockMechanic;
+import com.nexomc.nexo.mechanics.breakable.Breakable;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
@@ -27,18 +27,25 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
-public final class StringBlockBreakingSpeed implements Listener {
+public final class BlockMiningSpeed implements Listener {
     private final Map<Player, Mining> active = new HashMap<>();
     private final Map<Player, Integer> suppressed = new HashMap<>();
     private final AttributeModifier suppressPrediction;
+    private final Function<Block, Breakable> furnitureBreakable;
+    private boolean stringBlocksEnabled;
     private BukkitTask task;
 
-    public StringBlockBreakingSpeed(Plugin plugin) {
-        // With zero mining speed, tripwire's zero hardness yields NaN instead of
-        // infinity. Vanilla then keeps targeting the block instead of predicting its removal.
+    public BlockMiningSpeed(Plugin plugin, Function<Block, Breakable> furnitureBreakable) {
+        this.furnitureBreakable = furnitureBreakable;
+        // Suppress client-side removal while a server-side timer controls the break.
         suppressPrediction = new AttributeModifier(new NamespacedKey(plugin, "string_block_prediction"),
                 -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
+    }
+
+    public void setStringBlocksEnabled(boolean enabled) {
+        stringBlocksEnabled = enabled;
     }
 
     public void start(Plugin plugin) {
@@ -48,7 +55,7 @@ public final class StringBlockBreakingSpeed implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getAction() == Action.LEFT_CLICK_BLOCK && mechanic(event.getClickedBlock()) == null) {
+        if (event.getAction() == Action.LEFT_CLICK_BLOCK && breakable(event.getClickedBlock()) == null) {
             clear(event.getPlayer());
             setPredictionSuppressed(event.getPlayer(), false);
         }
@@ -58,16 +65,17 @@ public final class StringBlockBreakingSpeed implements Listener {
     public void onDamage(BlockDamageEvent event) {
         Player player = event.getPlayer();
         Block block = event.getBlock();
-        var mechanic = mechanic(block);
+        var breakable = breakable(block);
         clear(player);
-        if (event.isCancelled() || !canMine(player) || mechanic == null) return;
+        if (event.isCancelled() || !canMine(player) || breakable == null) return;
 
         // Stop the server's vanilla break and skip Nexo's HIGHEST mining modifier.
         event.setCancelled(true);
         int now = Bukkit.getCurrentTick();
         Integer suppressedSince = suppressed.get(player);
-        if (event.getInstaBreak() || suppressedSince == null
-                || now - suppressedSince <= player.getPing() / 50) {
+        boolean tripwire = block.getType() == Material.TRIPWIRE;
+        if (event.getInstaBreak() || (tripwire && (suppressedSince == null
+                || now - suppressedSince <= player.getPing() / 50))) {
             // An instant prediction produces no abort packet if attack is released.
             // Wait for a fresh attempt after the client has received the modifier.
             setPredictionSuppressed(player, true);
@@ -77,10 +85,14 @@ public final class StringBlockBreakingSpeed implements Listener {
 
         // Read Nexo's mining time with the player's normal attributes.
         setPredictionSuppressed(player, false);
-        int ticks = Math.max(1, mechanic.getBreakable().breakTime(player));
-        setPredictionSuppressed(player, true);
-        suppressed.put(player, suppressedSince);
-        active.put(player, new Mining(block, mechanic, event.getItemInHand().clone(), ticks, now));
+        int ticks;
+        try {
+            ticks = Math.max(1, breakable.breakTime(player));
+        } finally {
+            setPredictionSuppressed(player, true);
+            if (suppressedSince != null) suppressed.put(player, suppressedSince);
+        }
+        active.put(player, new Mining(block, breakable, event.getItemInHand().clone(), ticks, now));
     }
 
     @EventHandler
@@ -102,7 +114,7 @@ public final class StringBlockBreakingSpeed implements Listener {
         if (task != null) task.cancel();
         task = null;
         HandlerList.unregisterAll(this);
-        active.forEach(StringBlockBreakingSpeed::clearCracks);
+        active.forEach(BlockMiningSpeed::clearCracks);
         active.clear();
         for (Player player : Set.copyOf(suppressed.keySet())) setPredictionSuppressed(player, false);
     }
@@ -111,12 +123,12 @@ public final class StringBlockBreakingSpeed implements Listener {
         int now = Bukkit.getCurrentTick();
         for (Player player : Bukkit.getOnlinePlayers()) {
             Block target = canMine(player) ? targetBlock(player) : null;
-            var mechanic = mechanic(target);
-            setPredictionSuppressed(player, mechanic != null);
+            var breakable = breakable(target);
+            setPredictionSuppressed(player, breakable != null);
 
             Mining mining = active.get(player);
             if (mining == null) continue;
-            if (!mining.block.equals(target) || mining.mechanic != mechanic
+            if (!mining.block.equals(target) || mining.breakable != breakable
                     || !mining.tool.equals(player.getInventory().getItemInMainHand())) {
                 clear(player);
                 continue;
@@ -162,13 +174,15 @@ public final class StringBlockBreakingSpeed implements Listener {
         return hit == null ? null : hit.getHitBlock();
     }
 
-    private static StringBlockMechanic mechanic(Block block) {
-        if (block == null || block.getType() != Material.TRIPWIRE) return null;
+    private Breakable breakable(Block block) {
+        if (block == null) return null;
+        if (block.getType() != Material.TRIPWIRE) return furnitureBreakable.apply(block);
+        if (!stringBlocksEnabled) return null;
         var mechanic = NexoBlocks.stringMechanic(block);
         if (mechanic == null || (!mechanic.getSection().isSet("hardness")
                 && mechanic.getBreakable().getDrop().getBestTool() == null)) return null;
         double hardness = mechanic.getBreakable().getHardness();
-        return Double.isFinite(hardness) && hardness > 0 ? mechanic : null;
+        return Double.isFinite(hardness) && hardness > 0 ? mechanic.getBreakable() : null;
     }
 
     private void setPredictionSuppressed(Player player, boolean suppress) {
@@ -198,15 +212,15 @@ public final class StringBlockBreakingSpeed implements Listener {
 
     private static final class Mining {
         private final Block block;
-        private final StringBlockMechanic mechanic;
+        private final Breakable breakable;
         private final ItemStack tool;
         private final int ticks;
         private final int started;
         private int stage = -1;
 
-        private Mining(Block block, StringBlockMechanic mechanic, ItemStack tool, int ticks, int started) {
+        private Mining(Block block, Breakable breakable, ItemStack tool, int ticks, int started) {
             this.block = block;
-            this.mechanic = mechanic;
+            this.breakable = breakable;
             this.tool = tool;
             this.ticks = ticks;
             this.started = started;

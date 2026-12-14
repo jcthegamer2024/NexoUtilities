@@ -5,7 +5,9 @@ import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureBreakEvent;
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureInteractEvent;
 import com.nexomc.nexo.api.events.furniture.NexoFurniturePlaceEvent;
+import com.nexomc.nexo.mechanics.breakable.Breakable;
 import com.nexomc.nexo.mechanics.furniture.BlockLocation;
+import com.nexomc.nexo.mechanics.furniture.FurnitureMechanic;
 import com.nexomc.protectionlib.ProtectionLib;
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import org.bukkit.Chunk;
@@ -13,6 +15,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Slab;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.ItemDisplay;
@@ -40,6 +43,7 @@ import org.sylvarion.nexoutilities.CustomItemPickBlock;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -48,6 +52,7 @@ public final class FurnitureBlockHitboxes implements Listener {
     private static final Set<String> NATIVE_KEYS = Set.of(
             "barrier", "barriers", "interaction", "interactions", "shulker", "shulkers", "ghast", "ghasts");
     private static final String BLOCK_KEY_PREFIX = "furniture_hitbox/";
+    private static final NamespacedKey NEXO_PLACED_OFFSET = new NamespacedKey("nexo", "placed_offset");
 
     private final Plugin plugin;
     private final NamespacedKey ownedKey;
@@ -111,6 +116,7 @@ public final class FurnitureBlockHitboxes implements Listener {
                 }
                 return;
             }
+            alignAboveBottomSlab(base, event.getBlock(), event.getMechanic());
             var data = base.getLocation().getChunk().getPersistentDataContainer();
             base.getPersistentDataContainer().set(ownedKey, PersistentDataType.BOOLEAN, true);
             blocks.forEach((block, slab) -> {
@@ -118,6 +124,28 @@ public final class FurnitureBlockHitboxes implements Listener {
                 block.setBlockData(slab, false);
             });
         });
+    }
+
+    private static void alignAboveBottomSlab(ItemDisplay base, Block placement, FurnitureMechanic mechanic) {
+        var properties = mechanic.getProperties();
+        if (!properties.getOffsetAgainstBlocks() || base.getPitch() != 0
+                || placement.getY() <= placement.getWorld().getMinHeight()
+                || !(placement.getRelative(BlockFace.DOWN).getBlockData() instanceof Slab support)
+                || support.getType() != Slab.Type.BOTTOM) return;
+
+        var transformation = base.getTransformation();
+        var translation = transformation.getTranslation();
+        float configuredY = properties.getTranslation().y();
+        if (translation.y() >= configuredY) return;
+        translation.y = configuredY;
+        base.setTransformation(transformation);
+
+        // Nexo 1.31 also persists its automatic offset separately from the display.
+        var data = base.getPersistentDataContainer();
+        var offset = data.get(NEXO_PLACED_OFFSET, PersistentDataType.LIST.floats());
+        if (offset != null && offset.size() == 3) {
+            data.set(NEXO_PLACED_OFFSET, PersistentDataType.LIST.floats(), List.of(offset.get(0), 0f, offset.get(2)));
+        }
     }
 
     private Map<Block, Slab> resolveBlocks(ConfigurationSection section, ItemDisplay base) {
@@ -161,6 +189,16 @@ public final class FurnitureBlockHitboxes implements Listener {
     private boolean available(Block block) {
         return block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)
                 && block.getType().isAir() && !pending.contains(block) && ownerRecord(block) == null;
+    }
+
+    public Breakable miningSpeed(Block block) {
+        if (!(block.getBlockData() instanceof Slab)) return null;
+        String record = ownerRecord(block);
+        if (record == null || !record.endsWith(" " + block.getType().name())) return null;
+        ItemDisplay base = owner(block, record);
+        if (base == null || !base.getPersistentDataContainer().has(ownedKey)) return null;
+        var mechanic = NexoFurniture.furnitureMechanic(base);
+        return mechanic == null ? null : mechanic.getBreakable();
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)

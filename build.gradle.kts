@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "org.sylvarion"
-version = "1.5"
+version = "1.5.2"
 
 repositories {
     mavenCentral()

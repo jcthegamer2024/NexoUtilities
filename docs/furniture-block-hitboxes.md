@@ -43,6 +43,7 @@ example_furniture:
     item_model: example:example_furniture
   Mechanics:
     furniture:
+      hardness: 3
       hitbox:
         petrified_oak_slab_bottom:
           - 0,0,0
@@ -56,6 +57,7 @@ For furniture with uniformly lower-half collision, keep only `petrified_oak_slab
 * Supply at least one integer `x,y,z` offset. Use one list entry per block. The offsets rotate with the furniture when placed.
 * Keep every target in the furniture's chunk and within the world's build height. Each target must be air and the player must have permission to build there.
 * Use only slab keys in this `hitbox` section. Combining them with Nexo's native hitboxes cancels placement.
+* In NexoUtilities 1.5.2 and later, furniture placed on a bottom slab stays aligned with the configured hitbox in the block above. Stacking two bottom-slab hitboxes leaves a half-block gap. For pieces placed before this correction, break and re-place them to update their alignment.
 
 ### Apply and test
 
@@ -71,7 +73,9 @@ The module supports player placement on the floor. Plan the orientation before p
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Right-click either slab  | Sends the interaction to Nexo for the whole furniture item.                                                                                                            |
 | Middle-click either slab | Picks the furniture item. Survival selects an existing stack or moves it into the hotbar. Creative can create a copy.                                                  |
-| Mine either slab         | Uses the slab's mining time. If protection checks pass and the Nexo break event succeeds, Nexo handles furniture removal and drops. The addon clears all linked slabs. |
+| Mine either slab         | Uses the furniture's Nexo mining settings. If protection checks pass and the Nexo break event succeeds, Nexo handles furniture removal and drops. The addon clears all linked slabs. |
+
+Furniture mining settings for slab hitboxes require NexoUtilities 1.5.1 or later. Set `hardness` and, if needed, `drop.best_tool` under `Mechanics.furniture`. Nexo calculates the time using the furniture settings and the player's tool. Creative breaking remains instant. Run `/nexo reload all` to apply mining settings to existing furniture.
 
 ### Troubleshooting
 

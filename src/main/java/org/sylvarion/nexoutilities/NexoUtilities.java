@@ -10,7 +10,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.sylvarion.nexoutilities.allocations.BlockAllocationsCommand;
 import org.sylvarion.nexoutilities.bettermodel.BetterModelFurniture;
-import org.sylvarion.nexoutilities.breaking.StringBlockBreakingSpeed;
+import org.sylvarion.nexoutilities.breaking.BlockMiningSpeed;
 import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
 import org.sylvarion.nexoutilities.furniture.FurnitureBlockHitboxes;
 import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.logging.Level;
 
 public final class NexoUtilities extends JavaPlugin {
-    private StringBlockBreakingSpeed stringBlockBreakingSpeed;
+    private BlockMiningSpeed blockMiningSpeed;
     private JadeNexoBridge jadeNexoBridge;
     private DirectionalBlocks directionalBlocks;
     private BetterModelFurniture betterModelFurniture;
@@ -46,6 +46,8 @@ public final class NexoUtilities extends JavaPlugin {
         }
         furnitureBlockHitboxes = new FurnitureBlockHitboxes(this);
         getServer().getPluginManager().registerEvents(furnitureBlockHitboxes, this);
+        blockMiningSpeed = new BlockMiningSpeed(this, furnitureBlockHitboxes::miningSpeed);
+        blockMiningSpeed.start(this);
         applyModules(getConfig());
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register("nexoutils", "View Nexo block allocations or reload NexoUtilities",
@@ -71,18 +73,7 @@ public final class NexoUtilities extends JavaPlugin {
     private boolean applyModules(ConfigurationSection config) {
         furnitureBlockHitboxes.configure(config.getBoolean(ModuleConfig.SLAB_HITBOXES),
                 config.getBoolean(ModuleConfig.AUTO_INJECT_PACK, true));
-        boolean breakingSpeed = config.getBoolean(ModuleConfig.STRING_BLOCK_BREAKING_SPEED);
-        if (breakingSpeed && stringBlockBreakingSpeed == null) {
-            stringBlockBreakingSpeed = new StringBlockBreakingSpeed(this);
-            try {
-                stringBlockBreakingSpeed.start(this);
-            } catch (RuntimeException | LinkageError exception) {
-                stopBreakingSpeed();
-                throw exception;
-            }
-        } else if (!breakingSpeed) {
-            stopBreakingSpeed();
-        }
+        blockMiningSpeed.setStringBlocksEnabled(config.getBoolean(ModuleConfig.STRING_BLOCK_BREAKING_SPEED));
         boolean bridge = config.getBoolean(ModuleConfig.JADE_NEXO_BRIDGE);
         if (bridge && jadeNexoBridge == null) {
             jadeNexoBridge = new JadeNexoBridge(this);
@@ -121,7 +112,7 @@ public final class NexoUtilities extends JavaPlugin {
     public void onDisable() {
         stopBetterModel();
         stopBridge();
-        stopBreakingSpeed();
+        if (blockMiningSpeed != null) blockMiningSpeed.stop();
     }
 
     private void stopBetterModel() {
@@ -138,10 +129,4 @@ public final class NexoUtilities extends JavaPlugin {
         }
     }
 
-    private void stopBreakingSpeed() {
-        if (stringBlockBreakingSpeed != null) {
-            stringBlockBreakingSpeed.stop();
-            stringBlockBreakingSpeed = null;
-        }
-    }
 }
