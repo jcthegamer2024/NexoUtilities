@@ -41,4 +41,17 @@ class BetterModelOptionsTest {
         state.set("lerp_out", "-1s");
         assertThrows(IllegalArgumentException.class, () -> BetterModelOptions.read("ANIMATION", state, "terminal"));
     }
+
+    @Test
+    void preservesLegacyBlendAndPlaybackDefaults() {
+        var state = new YamlConfiguration();
+        state.set("animation", "idle");
+        assertEquals(new BetterModelOptions("terminal", "idle", 0, 0, 1, true),
+                BetterModelOptions.read("ANIMATION", state, "terminal"));
+
+        state.set("lerp_in", "75ms");
+        state.set("lerp_out", "5");
+        assertEquals(new BetterModelOptions("terminal", "idle", 2, 5, 1, true),
+                BetterModelOptions.read("ANIMATION", state, "terminal"));
+    }
 }
