@@ -16,6 +16,8 @@ modules:
     enabled: false
   bettermodel-furniture:
     enabled: false
+  launch-pads:
+    enabled: false
   slab_hitboxes:
     enabled: false
     auto_inject_pack: true

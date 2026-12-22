@@ -12,6 +12,9 @@ modules:
   bettermodel-furniture:
     # Enables BetterModel models and animations on Nexo furniture.
     enabled: false
+  launch-pads:
+    # Enables launch pads on Nexo furniture.
+    enabled: false
   slab_hitboxes:
     # Enables slab hitboxes on newly placed Nexo furniture.
     enabled: false

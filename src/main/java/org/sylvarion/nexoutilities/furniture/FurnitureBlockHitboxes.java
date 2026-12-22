@@ -202,12 +202,17 @@ public final class FurnitureBlockHitboxes implements Listener {
 
     public Breakable miningSpeed(Block block) {
         if (!(block.getBlockData() instanceof Slab)) return null;
+        ItemDisplay base = slabOwner(block);
+        if (base == null) return null;
+        var mechanic = NexoFurniture.furnitureMechanic(base);
+        return mechanic == null ? null : mechanic.getBreakable();
+    }
+
+    public ItemDisplay slabOwner(Block block) {
         String record = ownerRecord(block);
         if (record == null || !record.endsWith(" " + block.getType().name())) return null;
         ItemDisplay base = owner(block, record);
-        if (base == null || !base.getPersistentDataContainer().has(ownedKey)) return null;
-        var mechanic = NexoFurniture.furnitureMechanic(base);
-        return mechanic == null ? null : mechanic.getBreakable();
+        return base != null && base.getPersistentDataContainer().has(ownedKey) ? base : null;
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)

@@ -210,6 +210,17 @@ public final class BetterModelFurniture implements Listener {
         return hidden.remove(id);
     }
 
+    public void playAnimation(ItemDisplay base, String animation) {
+        var model = models.get(base.getUniqueId());
+        if (model == null || model.tracker.isClosed()) return;
+        var modifier = AnimationModifier.builder().override(true).build();
+        if (!model.tracker.animate(animation, modifier) && model.tracker.renderer().animation(animation).isEmpty()
+                && missing.add(model.tracker.renderer().name() + "/" + animation)) {
+            plugin.getLogger().warning("BetterModel furniture animation not found: "
+                    + model.tracker.renderer().name() + "/" + animation);
+        }
+    }
+
     private static String baseModel(FurnitureMechanic mechanic) {
         if (mechanic.getModelEngineID() != null) return null;
         String model = mechanic.getSection().getString("bettermodel_id");

@@ -37,11 +37,13 @@ class ModuleConfigTest {
         assertEquals(false, after.get(ModuleConfig.STRING_BLOCK_BREAKING_SPEED));
         assertEquals(false, after.get(ModuleConfig.JADE_NEXO_BRIDGE));
         assertEquals(false, after.get(ModuleConfig.BETTERMODEL_FURNITURE));
+        assertEquals(false, after.get(ModuleConfig.LAUNCH_PADS));
         assertEquals(false, after.get(ModuleConfig.SLAB_HITBOXES));
         assertEquals(true, after.get(ModuleConfig.AUTO_INJECT_PACK));
         after.set(ModuleConfig.STRING_BLOCK_BREAKING_SPEED, null);
         after.set("modules.jade-nexo-bridge", null);
         after.set("modules.bettermodel-furniture", null);
+        after.set("modules.launch-pads", null);
         after.set("modules.slab_hitboxes", null);
         assertEquals(before.saveToString(), after.saveToString());
     }
@@ -54,6 +56,7 @@ class ModuleConfigTest {
                   string-block-breaking-speed: {enabled: true}
                   jade-nexo-bridge: {enabled: true}
                   bettermodel-furniture: {enabled: true}
+                  launch-pads: {enabled: true}
                   slab_hitboxes: {enabled: true, auto_inject_pack: false}
                 """;
         Files.writeString(file, original);
@@ -88,7 +91,7 @@ class ModuleConfigTest {
     @Test
     void reloadRejectsNonBooleanToggles() throws Exception {
         Path file = directory.resolve("config.yml");
-        Files.writeString(file, "modules: {jade-nexo-bridge: {enabled: invalid}}\n");
+        Files.writeString(file, "modules: {launch-pads: {enabled: invalid}}\n");
 
         assertThrows(InvalidConfigurationException.class, () -> ModuleConfig.readToggles(file));
     }
