@@ -314,9 +314,11 @@ public final class BetterModelFurniture implements Listener {
     }
 
     /** Plays a BetterModel animation on an active furniture model. Call on the server thread. */
-    public boolean playAnimation(ItemDisplay base, String animation) {
+    public void playAnimation(ItemDisplay base, String animation) {
         var model = models.get(base.getUniqueId());
-        return model != null && model.play(animation, AnimationModifier.DEFAULT);
+        if (model != null) {
+            model.play(animation, AnimationModifier.builder().override(true).build());
+        }
     }
 
     private static String baseModel(FurnitureMechanic mechanic) {

@@ -11,6 +11,7 @@ and module configuration.
 - Optional server-side integration for the JadeNexo Fabric add-on.
 - Optional BetterModel furniture and animation states.
 - Optional [top and bottom slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
+- Optional [launch pads for Nexo furniture](docs/launch-pads.md).
 
 ## Reloading module settings
 

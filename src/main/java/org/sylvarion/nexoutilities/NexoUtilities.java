@@ -14,6 +14,7 @@ import org.sylvarion.nexoutilities.breaking.BlockMiningSpeed;
 import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
 import org.sylvarion.nexoutilities.furniture.FurnitureBlockHitboxes;
 import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
+import org.sylvarion.nexoutilities.launchpad.LaunchPads;
 
 import java.io.IOException;
 import java.util.logging.Level;
@@ -24,6 +25,7 @@ public final class NexoUtilities extends JavaPlugin {
     private DirectionalBlocks directionalBlocks;
     private BetterModelFurniture betterModelFurniture;
     private FurnitureBlockHitboxes furnitureBlockHitboxes;
+    private LaunchPads launchPads;
 
     @Override
     public void onEnable() {
@@ -87,6 +89,17 @@ public final class NexoUtilities extends JavaPlugin {
             stopBridge();
         }
         applyBetterModel(config.getBoolean(ModuleConfig.BETTERMODEL_FURNITURE));
+        if (config.getBoolean(ModuleConfig.LAUNCH_PADS)) {
+            if (launchPads == null) {
+                var pads = new LaunchPads(this, furnitureBlockHitboxes::slabOwner, (base, animation) -> {
+                    if (betterModelFurniture != null) betterModelFurniture.playAnimation(base, animation);
+                });
+                pads.start();
+                launchPads = pads;
+            }
+        } else {
+            stopLaunchPads();
+        }
         return directionalBlocks != null && directionalBlocks.setEnabled(config.getBoolean(ModuleConfig.DIRECTIONAL_BLOCKS));
     }
 
@@ -110,9 +123,17 @@ public final class NexoUtilities extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        stopLaunchPads();
         stopBetterModel();
         stopBridge();
         if (blockMiningSpeed != null) blockMiningSpeed.stop();
+    }
+
+    private void stopLaunchPads() {
+        if (launchPads != null) {
+            launchPads.stop();
+            launchPads = null;
+        }
     }
 
     private void stopBetterModel() {
