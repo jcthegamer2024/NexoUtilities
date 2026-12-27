@@ -5,6 +5,7 @@ import com.nexomc.nexo.api.NexoItems;
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureBreakEvent;
 import com.nexomc.nexo.api.events.furniture.NexoFurnitureInteractEvent;
 import com.nexomc.nexo.api.events.furniture.NexoFurniturePlaceEvent;
+import com.nexomc.nexo.items.ItemBuilder;
 import com.nexomc.nexo.mechanics.breakable.Breakable;
 import com.nexomc.nexo.mechanics.furniture.BlockLocation;
 import com.nexomc.nexo.mechanics.furniture.FurnitureMechanic;
@@ -37,8 +38,11 @@ import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.Vector3f;
 import org.sylvarion.nexoutilities.CustomItemPickBlock;
 
 import java.util.HashSet;
@@ -47,6 +51,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.logging.Level;
 
 public final class FurnitureBlockHitboxes implements Listener {
     private static final Set<String> NATIVE_KEYS = Set.of(
@@ -54,6 +60,7 @@ public final class FurnitureBlockHitboxes implements Listener {
     private static final Set<String> BARRIER_KEYS = Set.of("barrier", "barriers");
     private static final String BLOCK_KEY_PREFIX = "furniture_hitbox/";
     private static final NamespacedKey NEXO_PLACED_OFFSET = new NamespacedKey("nexo", "placed_offset");
+    private static final Function<String, ItemStack> CREATE_ITEM = resolveItemFactory();
 
     private final Plugin plugin;
     private final NamespacedKey ownedKey;
@@ -117,7 +124,13 @@ public final class FurnitureBlockHitboxes implements Listener {
                 }
                 return;
             }
-            alignAboveBottomSlab(base, event.getBlock(), event.getMechanic());
+            try {
+                alignAboveBottomSlab(base, event.getBlock(), event.getMechanic());
+            } catch (RuntimeException | LinkageError exception) {
+                plugin.getLogger().log(Level.WARNING,
+                        "Could not align the furniture display above a slab for " + event.getMechanic().getItemID(),
+                        exception);
+            }
             var data = base.getLocation().getChunk().getPersistentDataContainer();
             base.getPersistentDataContainer().set(ownedKey, PersistentDataType.BOOLEAN, true);
             blocks.forEach((block, slab) -> {
@@ -128,24 +141,37 @@ public final class FurnitureBlockHitboxes implements Listener {
     }
 
     private static void alignAboveBottomSlab(ItemDisplay base, Block placement, FurnitureMechanic mechanic) {
-        var properties = mechanic.getProperties();
-        if (!properties.getOffsetAgainstBlocks() || base.getPitch() != 0
+        if (base.getPitch() != 0
                 || placement.getY() <= placement.getWorld().getMinHeight()
                 || !(placement.getRelative(BlockFace.DOWN).getBlockData() instanceof Slab support)
-                || support.getType() != Slab.Type.BOTTOM) return;
+                || support.getType() != Slab.Type.BOTTOM
+                || !FurnitureOffsets.offsetsAgainstBlocks(mechanic)) return;
 
         var transformation = base.getTransformation();
         var translation = transformation.getTranslation();
-        float configuredY = properties.getTranslation().y();
+        float configuredY = mechanic.getProperties().getTranslation().y();
         if (translation.y() >= configuredY) return;
-        translation.y = configuredY;
-        base.setTransformation(transformation);
+        var aligned = new Transformation(new Vector3f(translation.x(), configuredY, translation.z()),
+                transformation.getLeftRotation(), transformation.getScale(), transformation.getRightRotation());
 
-        // Nexo 1.31 also persists its automatic offset separately from the display.
+        // Nexo 1.31 and later also persist the automatic offset separately from the display.
         var data = base.getPersistentDataContainer();
-        var offset = data.get(NEXO_PLACED_OFFSET, PersistentDataType.LIST.floats());
-        if (offset != null && offset.size() == 3) {
-            data.set(NEXO_PLACED_OFFSET, PersistentDataType.LIST.floats(), List.of(offset.get(0), 0f, offset.get(2)));
+        var offsetType = PersistentDataType.LIST.floats();
+        var offset = data.get(NEXO_PLACED_OFFSET, offsetType);
+        if (offset == null || offset.size() != 3) {
+            base.setTransformation(aligned);
+            return;
+        }
+        data.set(NEXO_PLACED_OFFSET, offsetType, List.of(offset.get(0), 0f, offset.get(2)));
+        try {
+            base.setTransformation(aligned);
+        } catch (RuntimeException | LinkageError exception) {
+            try {
+                data.set(NEXO_PLACED_OFFSET, offsetType, offset);
+            } catch (RuntimeException | LinkageError rollback) {
+                exception.addSuppressed(rollback);
+            }
+            throw exception;
         }
     }
 
@@ -226,7 +252,15 @@ public final class FurnitureBlockHitboxes implements Listener {
         if (mechanic == null) return;
 
         String itemId = mechanic.getItemID();
-        CustomItemPickBlock.pick(event, itemId, NexoItems::idFromItem, () -> NexoItems.createItem(itemId));
+        CustomItemPickBlock.pick(event, itemId, NexoItems::idFromItem, () -> CREATE_ITEM.apply(itemId));
+    }
+
+    private static Function<String, ItemStack> resolveItemFactory() {
+        try {
+            return NexoItems::createItem;
+        } catch (NoSuchMethodError exception) {
+            return itemId -> NexoItems.optionalItemFromId(itemId).map(ItemBuilder::build).orElse(null);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
