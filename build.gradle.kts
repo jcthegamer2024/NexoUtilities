@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "org.sylvarion"
-version = "1.5.2"
+version = "1.5.3-dev"
 
 repositories {
     mavenCentral()
@@ -16,6 +16,8 @@ dependencies {
     // Compile against the minimum supported API to keep one jar for 1.21.10 through 26.3.
     compileOnly("io.papermc.paper:paper-api:1.21.10-R0.1-SNAPSHOT")
     compileOnly("com.nexomc:nexo:1.30.2") { isTransitive = false }
+    // Creative is supplied by Nexo at runtime.
+    compileOnly("team.unnamed:creative-api:1.15.4") { isTransitive = false }
     compileOnly("com.nexomc:protectionlib:1.0.8") { isTransitive = false }
     compileOnly("it.unimi.dsi:fastutil:8.5.15")
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.3.20")
@@ -28,6 +30,7 @@ dependencies {
     testImplementation("io.papermc.paper:paper-api:1.21.10-R0.1-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.mockito:mockito-core:5.20.0")
+    testImplementation("team.unnamed:creative-api:1.15.4") { isTransitive = false }
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

@@ -7,10 +7,12 @@ import org.bstats.bukkit.Metrics;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.sylvarion.nexoutilities.allocations.BlockAllocationsCommand;
 import org.sylvarion.nexoutilities.bettermodel.BetterModelFurniture;
 import org.sylvarion.nexoutilities.breaking.BlockMiningSpeed;
+import org.sylvarion.nexoutilities.carpentry.CarpentryModelOverrides;
 import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
 import org.sylvarion.nexoutilities.furniture.FurnitureBlockHitboxes;
 import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
@@ -23,6 +25,7 @@ public final class NexoUtilities extends JavaPlugin {
     private JadeNexoBridge jadeNexoBridge;
     private DirectionalBlocks directionalBlocks;
     private BetterModelFurniture betterModelFurniture;
+    private CarpentryModelOverrides carpentryModelOverrides;
     private FurnitureBlockHitboxes furnitureBlockHitboxes;
 
     @Override
@@ -57,10 +60,15 @@ public final class NexoUtilities extends JavaPlugin {
     private void reloadModules(CommandSender sender) {
         try {
             var config = ModuleConfig.readToggles(getDataFolder().toPath().resolve("config.yml"));
+            boolean carpentryWasActive = carpentryModelOverrides != null;
             boolean prepareDirectional = applyModules(config);
             sender.sendMessage(Component.text("NexoUtilities configuration reloaded.", NamedTextColor.GREEN));
             if (prepareDirectional) {
                 sender.sendMessage(Component.text("Run /nexo reload all to prepare directional variants and update the pack.",
+                        NamedTextColor.YELLOW));
+            }
+            if (carpentryWasActive != (carpentryModelOverrides != null)) {
+                sender.sendMessage(Component.text("Run /nexo reload all to regenerate the Carpentry models.",
                         NamedTextColor.YELLOW));
             }
         } catch (IOException | InvalidConfigurationException | RuntimeException | LinkageError exception) {
@@ -87,7 +95,26 @@ public final class NexoUtilities extends JavaPlugin {
             stopBridge();
         }
         applyBetterModel(config.getBoolean(ModuleConfig.BETTERMODEL_FURNITURE));
+        applyCarpentry(config.getBoolean(ModuleConfig.CARPENTRY_MODEL_OVERRIDES));
         return directionalBlocks != null && directionalBlocks.setEnabled(config.getBoolean(ModuleConfig.DIRECTIONAL_BLOCKS));
+    }
+
+    private void applyCarpentry(boolean enabled) {
+        if (!enabled) {
+            if (carpentryModelOverrides != null) {
+                HandlerList.unregisterAll(carpentryModelOverrides);
+                carpentryModelOverrides = null;
+            }
+        } else if (carpentryModelOverrides == null) {
+            var plugins = getServer().getPluginManager();
+            if (!plugins.isPluginEnabled("Carpentry")) {
+                getLogger().warning("Carpentry model overrides are enabled in config but Carpentry is unavailable.");
+                return;
+            }
+            var overrides = new CarpentryModelOverrides(getLogger());
+            plugins.registerEvents(overrides, this);
+            carpentryModelOverrides = overrides;
+        }
     }
 
     private void applyBetterModel(boolean enabled) {
@@ -110,6 +137,7 @@ public final class NexoUtilities extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        applyCarpentry(false);
         stopBetterModel();
         stopBridge();
         if (blockMiningSpeed != null) blockMiningSpeed.stop();

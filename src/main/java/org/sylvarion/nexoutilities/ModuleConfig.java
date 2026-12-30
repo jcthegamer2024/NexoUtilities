@@ -18,6 +18,7 @@ final class ModuleConfig {
     private static final String JADE_NEXO_MODULE = "modules.jade-nexo-bridge";
     static final String JADE_NEXO_BRIDGE = JADE_NEXO_MODULE + ".enabled";
     static final String BETTERMODEL_FURNITURE = "modules.bettermodel-furniture.enabled";
+    static final String CARPENTRY_MODEL_OVERRIDES = "modules.carpentry-model-overrides.enabled";
     private static final String LEGACY_HITBOXES = "modules.furniture-block-hitboxes.enabled";
     static final String SLAB_HITBOXES = "modules.slab_hitboxes.enabled";
     static final String AUTO_INJECT_PACK = "modules.slab_hitboxes.auto_inject_pack";
@@ -25,6 +26,7 @@ final class ModuleConfig {
             STRING_BLOCK_BREAKING_SPEED, "Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.",
             JADE_NEXO_BRIDGE, "Supplies Nexo block names and icons to the JadeNexo Fabric add-on.",
             BETTERMODEL_FURNITURE, "Enables BetterModel models and animations on Nexo furniture.",
+            CARPENTRY_MODEL_OVERRIDES, "Enables experimental per-item model templates for Carpentry BARS.",
             SLAB_HITBOXES, "Enables slab hitboxes on newly placed Nexo furniture.",
             AUTO_INJECT_PACK, "Install nu_resources.zip in Nexo's external packs while enabled.");
 
@@ -35,7 +37,7 @@ final class ModuleConfig {
         config.load(file.toFile());
         checkSection(config, "modules");
         for (String toggle : List.of(DIRECTIONAL_BLOCKS, STRING_BLOCK_BREAKING_SPEED, JADE_NEXO_BRIDGE,
-                BETTERMODEL_FURNITURE, SLAB_HITBOXES, AUTO_INJECT_PACK)) {
+                BETTERMODEL_FURNITURE, CARPENTRY_MODEL_OVERRIDES, SLAB_HITBOXES, AUTO_INJECT_PACK)) {
             checkSection(config, toggle.substring(0, toggle.lastIndexOf('.')));
             if (config.isSet(toggle) && !config.isBoolean(toggle)) {
                 throw new InvalidConfigurationException(toggle + " must be true or false");
