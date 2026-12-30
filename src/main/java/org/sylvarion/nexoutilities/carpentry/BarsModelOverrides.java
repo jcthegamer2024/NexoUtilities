@@ -37,6 +37,35 @@ record BarsModelOverrides(List<Model> models) {
         models.forEach(pack::model);
     }
 
+    static void repairItemParent(ResourcePack pack, Key itemModel, Key template) {
+        if (itemModel == null || pack.model(template) != null) return;
+        Model item = pack.model(itemModel);
+        if (item == null || !template.equals(item.parent())) return;
+        var textures = item.textures();
+        ModelTexture bars = textures.variables().get("bars");
+        if (textures.layers().isEmpty() && bars != null) {
+            textures = textures.toBuilder().addLayer(bars).build();
+        }
+        pack.model(item.toBuilder().parent(Model.ITEM_GENERATED).textures(textures).build());
+    }
+
+    static void bindNativeTextures(ResourcePack pack, Key model) {
+        // Nexo emits layer0 for Pack.texture with a custom parent, even though
+        // Carpentry repoints the connected models to parents that use bars and edge.
+        for (String suffix : SUFFIXES) {
+            Model generated = pack.model(suffix(model, suffix));
+            if (generated == null || !suffix(VANILLA_TEMPLATE, suffix).equals(generated.parent())) continue;
+            var textures = generated.textures();
+            var variables = textures.variables();
+            ModelTexture bars = variables.get("bars");
+            if (bars == null && !textures.layers().isEmpty()) bars = textures.layers().getFirst();
+            if (bars == null) continue;
+            var updated = textures.toBuilder().addVariable("bars", bars);
+            if (!variables.containsKey("edge")) updated.addVariable("edge", bars);
+            pack.model(generated.toBuilder().textures(updated.build()).build());
+        }
+    }
+
     private static void validateTemplate(ResourcePack pack, Model generated, Key parent) {
         Map<String, ModelTexture> textures = new HashMap<>();
         collectTextures(generated, textures);
