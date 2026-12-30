@@ -3,7 +3,7 @@ authors: [JC]
 version: '${version}'
 main: org.sylvarion.nexoutilities.NexoUtilities
 api-version: '1.21.10'
-description: Reports live Nexo custom block allocation usage, with optional directional placement and string block breaking speed modules.
+description: Extends Nexo with advanced custom mechanics, enhanced block and furniture functionality, and seamless plugin integrations.
 dependencies:
   server:
     Carpentry:
