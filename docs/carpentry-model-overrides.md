@@ -1,15 +1,15 @@
 ---
-description: Use custom model templates and control UV locking for Carpentry blocks.
+description: Customise Carpentry block shapes and texture alignment.
 icon: paintbrush
 ---
 
 # Carpentry Model Overrides
 
-This experimental module lets you override the generated model parents or UV locking of individual Carpentry blocks during Nexo pack generation. It preserves the generated texture bindings, model references and rotations. Carpentry continues to handle placement, connectivity, collisions and interactions.
+Use this module when a Carpentry block needs a different shape or texture layout. For example, give connected bars a custom profile, or make a striped stair tread turn with the stair. Carpentry still handles placement, collision, connections and interactions.
 
 ## Enable the module
 
-Install [Carpentry](https://docs.nexomc.com/addons/carpentry) and enable the relevant block types in its config. The module defaults to off. Add this setting to `plugins/NexoUtilities/config.yml`.
+Install [Carpentry](https://docs.nexomc.com/addons/carpentry) and enable the block types you use. The module defaults to off. Enable it in `plugins/NexoUtilities/config.yml`.
 
 ```yaml
 modules:
@@ -17,69 +17,49 @@ modules:
     enabled: true
 ```
 
-Add `Mechanics.carpentry_model_override.parent_model` to the item that has the Carpentry mechanic. Use a template base resource location without the suffix or `.json` extension. Keep the item's existing `Pack`, `custom_variation` and `model` settings. For doors, add the override to the held item and keep the placed model reference under `custom_block.model`.
+## Use custom model templates
+
+Set `Mechanics.carpentry_model_override.parent_model` on an existing Carpentry item. Give it the base name of your templates without a suffix or `.json`. Keep the item's existing `Pack.parent_model`, texture, `model` and `custom_variation` settings where present. For doors, add the override to the held item's mechanics and keep its placed model reference under `custom_block.model`.
+
+This example uses custom geometry for the placed bars and keeps the standard held-item model.
 
 ```yaml
-carved_stair:
+decorative_bars:
   material: PAPER
   Pack:
-    parent_model: block/stairs
-    texture: sylvarion:block/carved_planks
-  Mechanics:
-    custom_block:
-      type: STAIR
-      custom_variation: 1
-    carpentry_model_override:
-      parent_model: sylvarion:block/carved_stair_template
-```
-
-## Add the templates
-
-For the stair example, put `carved_stair_template.json`, `carved_stair_template_inner.json` and `carved_stair_template_outer.json` in `plugins/Nexo/pack/assets/sylvarion/models/block/`. You can also supply them in a resource pack merged into Nexo during generation.
-
-| Carpentry type | Required suffixes on the template base | Generated texture variables | Blockstate selection |
-| --- | --- | --- | --- |
-| `STAIR` | Unsuffixed, `_inner`, `_outer` | `#bottom`, `#side`, `#top` | Straight, inner and outer shapes. Facing, half and corner handedness control rotation and UV locking. |
-| `SLAB` | Unsuffixed, `_top`, `_double` | `#bottom`, `#side`, `#top` for single slabs. `#all` for double slabs, bound to the original bottom texture and also available through the six cube face names. | Bottom, top and double slab states. |
-| `DOOR` | `_bottom_left`, `_bottom_left_open`, `_bottom_right`, `_bottom_right_open`, `_top_left`, `_top_left_open`, `_top_right`, `_top_right_open` | `#bottom`, `#top`. The default particle texture follows the half. | Lower or upper half, left or right hinge, closed or open. Facing controls rotation. |
-| `TRAPDOOR` | `_bottom`, `_top`, `_open` | `#texture` | Closed bottom, closed top and open. Facing and half determine the rotations of the open model. |
-| `BARS` | `_side`, `_side_alt`, `_cap`, `_cap_alt`, `_post`, `_post_ends` | `#bars`, `#edge` | Multipart connections select side, cap and post parts based on neighbouring connections. |
-
-For slabs, keep `slab` in the placed model name, such as `carved_slab`. Carpentry turns it into `carved_double_slab` for the double state. The template file for that state still uses the `_double` suffix.
-
-Provide geometry and UVs for each part. Face definitions can reference the generated texture variables in the table. Include any model files from which your templates inherit in the merged pack. Use unique generated model keys for each configured item. If a required model is shared, missing or invalid, NexoUtilities logs a warning and leaves that item's original models intact.
-
-### Existing BARS configuration
-
-BARS also accepts a custom `Pack.parent_model` when `Mechanics.carpentry_model_override` is absent. The explicit override takes precedence. In this example, the optional `wrought_iron_bar_template.json` controls the held item. With only the six suffixed templates, the module uses a flat inventory icon after a successful override.
-
-```yaml
-wrought_iron_bars:
-  material: PAPER
-  Pack:
-    parent_model: sylvarion:block/wrought_iron_bar_template
-    texture: sylvarion:block/wrought_iron_railings
+    parent_model: block/template_bars
+    texture: my_pack:block/decorative_bars
   Mechanics:
     custom_block:
       type: BARS
+    carpentry_model_override:
+      parent_model: my_pack:block/decorative_bars_template
 ```
 
-To keep the held item working when the module is off, use the explicit override and set `Pack.parent_model` to a vanilla or existing model. To revert the example above to stock BARS, restore `Pack.parent_model: block/template_bars` and regenerate the pack.
+Replace `my_pack` with your resource pack namespace. For this example, put the six templates in `plugins/Nexo/pack/assets/my_pack/models/block/`. For instance, the side template is `decorative_bars_template_side.json`. A pack merged into Nexo can supply the same files.
 
-## Native custom models
+| Type | Required template suffixes | Texture variables |
+| --- | --- | --- |
+| `BARS` | `_side`, `_side_alt`, `_cap`, `_cap_alt`, `_post`, `_post_ends` | `#bars`, `#edge` |
+| `STAIR` | Unsuffixed, `_inner`, `_outer` | `#bottom`, `#side`, `#top` |
+| `SLAB` | Unsuffixed, `_top`, `_double` | `#bottom`, `#side`, `#top` for single slabs. `#all` and the six cube face names for double slabs. |
+| `DOOR` | `_bottom_left`, `_bottom_left_open`, `_bottom_right`, `_bottom_right_open`, `_top_left`, `_top_left_open`, `_top_right`, `_top_right_open` | `#bottom`, `#top` |
+| `TRAPDOOR` | `_bottom`, `_top`, `_open` | `#texture` |
 
-Carpentry 1.6.2 references the configured model directly for chains, grates and lightning rods. All three chain axes use the same model with native blockstate rotations. Lanterns use the standing model and a separate `Mechanics.custom_block.hanging_model` when supplied. Carpentry can also generate the default `_hanging` model when the standing model uses the vanilla lantern template. These types use Carpentry's native model configuration. Carpentry 1.6.2 has no fence or wall types.
+Define each part's geometry and UVs in its template. Include any models the templates inherit from in the merged pack. Use unique placed model keys for configured items. For slabs, keep `slab` in the placed model name so Carpentry can derive a distinct stacked model. If a required model is shared, missing or invalid, the module keeps the item's original models and logs a warning.
 
-## Control UV locking per item
+Chains, grates, lightning rods and lanterns use Carpentry's own custom model settings. Carpentry 1.6.2 has no fence or wall types.
 
-Set `Pack.uvlock` on the item that has the Carpentry mechanic. It works with vanilla parents, native custom models and custom templates from this module. Use `false` to let the UVs rotate with the model, `true` to lock the UVs to the block's axes, or omit the setting to keep Carpentry's defaults for each state. The setting applies to Carpentry's generated variants and multipart models for that item.
+## Make textures rotate with the block
+
+Set `Pack.uvlock: false` when a directional pattern, such as a ribbed tread, should turn with one stair variation in every facing. Set it to `true` to lock UVs to the block axes, or omit it to keep Carpentry's defaults. This works with or without a custom template.
 
 ```yaml
-dark_escalator:
+ribbed_stair:
   material: PAPER
   Pack:
     parent_model: block/stairs
-    texture: sylvarion:blocks/dark_escalator
+    texture: my_pack:block/ribbed_tread
     uvlock: false
   Mechanics:
     custom_block:
@@ -87,14 +67,10 @@ dark_escalator:
       custom_variation: 2
 ```
 
-Use one unused stair variation for the item. With `uvlock: false`, a tread texture aligned to the base stair model turns with the stair in each placement direction. The texture and model UVs determine where the grooves and safety markings appear on each face.
+Use an unused variation for a new item. Keep the existing variation when editing an item already in use.
 
-## Reload and verify
+## Reload and check
 
-Run `/nexoutils reloadconfig` after changing the toggle, then run `/nexo reload all` to regenerate the pack. Run `/nexo reload all` after editing an item or its templates.
+After changing the module toggle, run `/nexoutils reloadconfig` followed by `/nexo reload all`. After editing an item or template, run `/nexo reload all`.
 
-Automated tests cover the generated model mappings, unchanged texture bindings and blockstates, fallback for missing or invalid templates, existing BARS configuration and listener registration with the module disabled or Carpentry absent. Server pack checks with Carpentry 1.6.2 verified all 17 stair, slab, door and trapdoor models, identical texture bindings and blockstates across toggles, and fallback when a stair template was missing. The checks passed on Paper 1.21.10 and 26.3 with Nexo 1.31, and on Paper 26.3 with Nexo 1.32-dev.
-
-UV lock pack checks verified all 40 stair states per setting, including all facings, halves and shapes, on Paper 1.21.10 with Nexo 1.31 and Paper 26.3 with Nexo 1.32-dev. The checks covered explicit `false` with a vanilla parent, explicit `true` with custom templates, and an unconfigured stair.
-
-In-game verification should cover tread and safety marking alignment in all four facings, stair corners, both slab halves and stacked slabs, both door hinges, open and closed trapdoors and connected bars. Also check placement, interaction and collision with the delivered pack.
+Server pack checks verified template replacement and stair UV flags with Carpentry 1.6.2. Check your models and texture alignment in game across the facings and shapes you use.
