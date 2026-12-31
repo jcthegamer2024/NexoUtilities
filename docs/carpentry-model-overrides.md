@@ -1,11 +1,11 @@
 ---
-description: Use custom model geometry and UVs for Carpentry bars, stairs, slabs, doors and trapdoors.
+description: Use custom model templates and control UV locking for Carpentry blocks.
 icon: paintbrush
 ---
 
 # Carpentry Model Overrides
 
-This experimental module changes the model parents used by individual Carpentry blocks during Nexo pack generation. It preserves the generated texture bindings and blockstates, including their rotations and UV locking. Carpentry continues to handle placement, connectivity, collisions and interactions.
+This experimental module lets you override the generated model parents or UV locking of individual Carpentry blocks during Nexo pack generation. It preserves the generated texture bindings, model references and rotations. Carpentry continues to handle placement, connectivity, collisions and interactions.
 
 ## Enable the module
 
@@ -70,10 +70,31 @@ To keep the held item working when the module is off, use the explicit override 
 
 Carpentry 1.6.2 references the configured model directly for chains, grates and lightning rods. All three chain axes use the same model with native blockstate rotations. Lanterns use the standing model and a separate `Mechanics.custom_block.hanging_model` when supplied. Carpentry can also generate the default `_hanging` model when the standing model uses the vanilla lantern template. These types use Carpentry's native model configuration. Carpentry 1.6.2 has no fence or wall types.
 
+## Control UV locking per item
+
+Set `Pack.uvlock` on the item that has the Carpentry mechanic. It works with vanilla parents, native custom models and custom templates from this module. Use `false` to let the UVs rotate with the model, `true` to lock the UVs to the block's axes, or omit the setting to keep Carpentry's defaults for each state. The setting applies to Carpentry's generated variants and multipart models for that item.
+
+```yaml
+dark_escalator:
+  material: PAPER
+  Pack:
+    parent_model: block/stairs
+    texture: sylvarion:blocks/dark_escalator
+    uvlock: false
+  Mechanics:
+    custom_block:
+      type: STAIR
+      custom_variation: 2
+```
+
+Use one unused stair variation for the item. With `uvlock: false`, a tread texture aligned to the base stair model turns with the stair in each placement direction. The texture and model UVs determine where the grooves and safety markings appear on each face.
+
 ## Reload and verify
 
 Run `/nexoutils reloadconfig` after changing the toggle, then run `/nexo reload all` to regenerate the pack. Run `/nexo reload all` after editing an item or its templates.
 
 Automated tests cover the generated model mappings, unchanged texture bindings and blockstates, fallback for missing or invalid templates, existing BARS configuration and listener registration with the module disabled or Carpentry absent. Server pack checks with Carpentry 1.6.2 verified all 17 stair, slab, door and trapdoor models, identical texture bindings and blockstates across toggles, and fallback when a stair template was missing. The checks passed on Paper 1.21.10 and 26.3 with Nexo 1.31, and on Paper 26.3 with Nexo 1.32-dev.
 
-In-game verification should cover geometry and UVs across stair corners, both slab halves and stacked slabs, both door hinges, open and closed trapdoors and connected bars. Also check placement, interaction and collision with the delivered pack.
+UV lock pack checks verified all 40 stair states per setting, including all facings, halves and shapes, on Paper 1.21.10 with Nexo 1.31 and Paper 26.3 with Nexo 1.32-dev. The checks covered explicit `false` with a vanilla parent, explicit `true` with custom templates, and an unconfigured stair.
+
+In-game verification should cover tread and safety marking alignment in all four facings, stair corners, both slab halves and stacked slabs, both door hinges, open and closed trapdoors and connected bars. Also check placement, interaction and collision with the delivered pack.

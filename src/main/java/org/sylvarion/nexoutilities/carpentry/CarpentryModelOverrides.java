@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Logger;
 
 public final class CarpentryModelOverrides implements Listener {
@@ -50,6 +51,7 @@ public final class CarpentryModelOverrides implements Listener {
     public void onPackGenerated(NexoPostPackGenerateEvent event) {
         var blocks = new ArrayList<BlockModels>();
         Map<Key, Integer> modelUses = new HashMap<>();
+        Map<Key, Integer> blockstateUses = new HashMap<>();
         for (var type : CarpentryBlockModels.values()) {
             var factory = MechanicsManager.INSTANCE.mechanicFactory(type.factory());
             if (factory == null) continue;
@@ -65,13 +67,16 @@ public final class CarpentryModelOverrides implements Listener {
                 }
                 targets.forEach(target -> usedModels.add(target.model()));
                 usedModels.forEach(key -> modelUses.merge(key, 1, Integer::sum));
-                blocks.add(new BlockModels(type, block, targets));
+                Key blockstate = block.getBlockData().getMaterial().key();
+                blockstateUses.merge(blockstate, 1, Integer::sum);
+                blocks.add(new BlockModels(type, block, targets, blockstate, usedModels));
             }
         }
 
         var pack = event.getResourcePack();
         var overrides = new ArrayList<ModelParentOverrides>();
         for (var models : blocks) {
+            applyUvLock(pack, models, blockstateUses);
             try {
                 var override = prepare(pack, models, modelUses);
                 if (override != null) overrides.add(override);
@@ -81,6 +86,21 @@ public final class CarpentryModelOverrides implements Listener {
             }
         }
         overrides.forEach(override -> override.apply(pack));
+    }
+
+    private void applyUvLock(ResourcePack pack, BlockModels models, Map<Key, Integer> blockstateUses) {
+        var mechanics = models.block().getSection().getParent();
+        try {
+            Boolean uvLock = CarpentryUvLock.configuredValue(mechanics == null ? null : mechanics.getParent());
+            if (uvLock == null) return;
+            if (blockstateUses.get(models.blockstate()) > 1) {
+                throw new IllegalArgumentException("blockstate " + models.blockstate() + " is shared");
+            }
+            CarpentryUvLock.apply(pack, models.blockstate(), models.usedModels(), uvLock);
+        } catch (IllegalArgumentException exception) {
+            logger.warning("Carpentry UV lock override for " + models.block().getItemID()
+                    + " skipped: " + exception.getMessage());
+        }
     }
 
     private static ModelParentOverrides prepare(ResourcePack pack, BlockModels models, Map<Key, Integer> modelUses) {
@@ -122,5 +142,5 @@ public final class CarpentryModelOverrides implements Listener {
     }
 
     private record BlockModels(CarpentryBlockModels type, CustomBlockMechanic block,
-                               List<CarpentryBlockModels.Target> targets) {}
+                               List<CarpentryBlockModels.Target> targets, Key blockstate, Set<Key> usedModels) {}
 }
