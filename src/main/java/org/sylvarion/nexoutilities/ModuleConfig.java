@@ -26,7 +26,7 @@ final class ModuleConfig {
             STRING_BLOCK_BREAKING_SPEED, "Enables Nexo's hardness and preferred-tool settings on STRINGBLOCK items.",
             JADE_NEXO_BRIDGE, "Supplies Nexo block names and icons to the JadeNexo Fabric add-on.",
             BETTERMODEL_FURNITURE, "Enables BetterModel models and animations on Nexo furniture.",
-            CARPENTRY_MODEL_OVERRIDES, "Enables experimental per-item model templates for Carpentry BARS.",
+            CARPENTRY_MODEL_OVERRIDES, "Enables experimental per-item model templates for Carpentry blocks.",
             SLAB_HITBOXES, "Enables slab hitboxes on newly placed Nexo furniture.",
             AUTO_INJECT_PACK, "Install nu_resources.zip in Nexo's external packs while enabled.");
 

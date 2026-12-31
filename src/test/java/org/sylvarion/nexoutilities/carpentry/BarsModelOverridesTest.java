@@ -91,8 +91,7 @@ class BarsModelOverridesTest {
             pack.model(pack.model(key).toBuilder().textures(bindings.build()).build());
         }
 
-        BarsModelOverrides.bindNativeTextures(pack, BLOCK);
-        BarsModelOverrides.prepare(pack, BLOCK, TEMPLATE).apply(pack);
+        BarsModelOverrides.prepareNative(pack, BLOCK, TEMPLATE, null).apply(pack);
 
         for (String suffix : SUFFIXES) {
             var bindings = pack.model(key(BLOCK, suffix)).textures();
@@ -105,14 +104,30 @@ class BarsModelOverridesTest {
     @Test
     void nativeParentUsesFlatItemWhenOnlySuffixedTemplatesExist() {
         pack.model(Model.model().key(BLOCK).parent(TEMPLATE).textures(textures).build());
-        BarsModelOverrides.repairItemParent(pack, BLOCK, TEMPLATE);
+        BarsModelOverrides.prepareNative(pack, BLOCK, TEMPLATE, BLOCK).apply(pack);
         assertEquals(Model.ITEM_GENERATED, pack.model(BLOCK).parent());
         assertEquals(List.of(textures.variables().get("bars")), pack.model(BLOCK).textures().layers());
+    }
 
+    @Test
+    void nativeParentPreservesAnExistingInventoryTemplate() {
         pack.model(Model.model().key(TEMPLATE).addElement(element("#bars")).build());
-        pack.model(pack.model(BLOCK).toBuilder().parent(TEMPLATE).build());
-        BarsModelOverrides.repairItemParent(pack, BLOCK, TEMPLATE);
+        pack.model(Model.model().key(BLOCK).parent(TEMPLATE).textures(textures).build());
+        BarsModelOverrides.prepareNative(pack, BLOCK, TEMPLATE, BLOCK).apply(pack);
         assertEquals(TEMPLATE, pack.model(BLOCK).parent());
+    }
+
+    @Test
+    void invalidNativeTemplateLeavesItemAndBindingsUnchanged() {
+        var item = Model.model().key(BLOCK).parent(TEMPLATE).textures(textures).build();
+        pack.model(item);
+        var original = pack.model(key(BLOCK, "_side"));
+        pack.removeModel(key(TEMPLATE, "_post_ends"));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> BarsModelOverrides.prepareNative(pack, BLOCK, TEMPLATE, BLOCK));
+        assertSame(item, pack.model(BLOCK));
+        assertSame(original, pack.model(original.key()));
     }
 
     private static Element element(String texture) {
