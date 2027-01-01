@@ -1,178 +1,94 @@
-# **NexoUtilities**
-NexoUtilities is an unofficial Nexo addon for custom block mechanics and allocation reporting.
+# NexoUtilities
 
-[Read the documentation](https://jcthegamer2024.github.io/docs/nexoutilities/) for installation, commands, permissions,
-and module configuration.
+**Expand what's possible with Nexo.**
 
-- Directional CustomBlock mechanic for STRINGBLOCK and CHORUSBLOCK types, with identical config syntax as the regular NOTEBLOCK nexo directional configurations. 
-  Reads the allocations for all types of custom blocks currently in Nexo.![Nexo CustomBlock Utilisation ](https://cdn.modrinth.com/data/cached_images/28b119cb52e1548238c89dea57747fe1fffe7227.png)
-- A set of commands to view the current live usage of the Nexo customBlock types.
-- Optional custom breaking speeds for STRINGBLOCK types.
-- Optional server-side integration for the JadeNexo Fabric add-on.
-- Optional BetterModel furniture and animation states.
-- Experimental [Carpentry model overrides](docs/carpentry-model-overrides.md) for bars, stairs, slabs, doors and trapdoors.
-- Optional [top and bottom slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
-- Optional [launch pads for Nexo furniture](docs/launch-pads.md).
+![Version](https://img.shields.io/badge/version-1.6-blue?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.10%2B-4CAF50?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Paper-blue?style=flat-square)
+![Dependency](https://img.shields.io/badge/dependency-Nexo-orange?style=flat-square)
 
-When building version 1.6 from source, install `build/libs/NexoUtilities-1.6.jar` on the server.
+NexoUtilities is an unofficial, modular addon for Nexo, extending its capabilities with additional custom block mechanics, advanced furniture functionality, third-party integrations and server administration utilities.
 
-## Reloading module settings
+Designed to integrate seamlessly with existing Nexo configurations while giving server owners and content creators greater flexibility.
 
-Edit `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`
-from the console or with the `nexoutils.command.reloadconfig` permission
-(operators by default). Disabling directional placement takes effect immediately.
-After enabling it, run `/nexo reload all` to prepare the variants and update
-the resource pack. The string block breaking speed and JadeNexo toggles take
-effect as soon as the config reloads.
+**[📖 Documentation](https://jcthegamer2024.github.io/docs/nexoutilities/) · [📦 Modrinth](https://modrinth.com/plugin/nexoutilities) · [🐛 Report an Issue](https://github.com/jcthegamer2024/NexoUtilities/issues)**
 
-## Slab hitboxes for furniture
+---
 
-Set `modules.slab_hitboxes.enabled` to `true` in `plugins/NexoUtilities/config.yml`.
-The bundled pack makes **all petrified oak slabs** transparent. Set
-`modules.slab_hitboxes.auto_inject_pack` to `false` to keep your own models.
-Follow the [conveyor example](docs/furniture-block-hitboxes.md) to define the
-slab positions, then run `/nexoutils reloadconfig` followed by `/nexo reload all`.
+## Features
 
-## JadeNexo bridge
+### 🧱 Custom Block Mechanics
 
-Set `modules.jade-nexo-bridge.enabled: true` in `plugins/NexoUtilities/config.yml`
-and run `/nexoutils reloadconfig`. The module defaults to off. On startup after upgrading,
-NexoUtilities adds the missing toggle as `false` to existing configs.
+| Feature | Description |
+| --- | --- |
+| Directional Blocks | Directional placement for STRINGBLOCK and CHORUSBLOCK custom blocks, using familiar Nexo configuration syntax. |
+| Custom Breaking Speeds | Support for `hardness` and `drop.best_tool` on STRINGBLOCK items. |
+| Carpentry Model Overrides | Custom model templates, geometry, texture layouts and UV locking for Carpentry blocks. |
 
-If the standalone JadeNexoBridge plugin is installed, remove its jar before
-starting the server with this module enabled. Players keep their JadeNexo Fabric
-add-on. Players already online may need to reconnect after enabling the bridge
-so the client discovers the query channel. It uses the existing plugin-message protocol to get names and icons
-for Nexo note, string and chorus blocks, including with FULL resource-pack
-obfuscation. Directional note blocks use the parent item's name and icon.
+### 🪑 Furniture Mechanics
 
-With Carpentry enabled, the bridge also resolves its custom copper blocks
-through Nexo. Players need a [Jade-Nexo client build with Carpentry support](docs/jade-nexo-bridge.md#carpentry).
+| Feature | Description |
+| --- | --- |
+| Launch Pads | Configurable furniture-based launch mechanics with custom distances, directions and sounds. |
+| Slab Hitboxes | More precise furniture collision with top and bottom slab hitboxes. |
+| BetterModel Furniture | Integrate animated BetterModel models with Nexo furniture. |
 
-For a smoke check, use JadeNexo to look at all three block types and a rotated
-note block with an obfuscated pack applied. Disable the module and reload the config to
-verify the client can no longer query it.
+### 🔗 Integrations
 
-## Directional CustomBlock for other block types
-This is an optional module toggleable in _config.yml_ which adds directional placement to CHORUSBLOCK and STRINGBLOCK customBlock types. Uses the familar Nexo directional configuration. Supports LOG, BARREL, FURNACE, and DROPPER modes, with automatic model rotation or existing directional variants. Refer to Nexo's Directional Mechanic documentation for how to lay out the config.
+| Feature | Description |
+| --- | --- |
+| BetterModel | Animated furniture models and dynamic model functionality. |
+| Jade | Display Nexo custom block information through the companion client-side mod. |
+| Carpentry | Custom model overrides and Jade integration for Carpentry blocks. |
 
-## String block breaking speed
+### 📊 Server Utilities
 
-Set `modules.string-block-breaking-speed.enabled: true` in
-`plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. The module defaults to off.
-On startup after upgrading, NexoUtilities adds the missing toggle as `false`
-and preserves existing settings.
-In your Nexo item file, use the same
-[breaking-speed settings as a note block](https://docs.nexomc.com/mechanics/custom-block-mechanics/noteblock-mechanic#customize-the-breaking-speed)
-with `type: STRINGBLOCK`. For example:
+Monitor custom block allocations directly from Nexo's live registries, including used and available NOTEBLOCK, STRINGBLOCK and CHORUSBLOCK variations.
 
-```yaml
-my_block:
-  Mechanics:
-    custom_block:
-      type: STRINGBLOCK
-      model: my_block
-      hardness: 20
-      drop:
-        minimal_type: STONE
-        best_tool: PICKAXE
-```
+![Custom Block Allocation Checker](https://cdn.modrinth.com/data/cached_images/28b119cb52e1548238c89dea57747fe1fffe7227.png)
 
-Run `/nexo reload all` after editing Nexo items. Hold attack to mine the
-block in survival. Nexo calculates the mining time from hardness and the held tool,
-and handles the final break and drops. Creative still breaks instantly, and
-string blocks that specify neither hardness nor a preferred tool keep their
-usual breaking behavior. A hardness of zero or less keeps Nexo's instant-break
-behavior.
+---
 
-For a server smoke check, compare bare-hand and preferred-tool mining, release
-attack mid-break, test a protected block, and repeat after editing hardness and
-reloading Nexo. Check the same block after disabling the module and reloading the config.
+## Getting Started
 
-## BetterModel furniture
+### Requirements
 
-Install BetterModel and set `modules.bettermodel-furniture.enabled` to `true`
-in `plugins/NexoUtilities/config.yml`. Run `/nexoutils reloadconfig` to apply
-the toggle, and `/nexo reload all` after editing Nexo item definitions.
-The module defaults to off.
+- Paper 1.21.10 or newer.
+- Nexo installed on your server.
+- Optional dependencies depending on your enabled modules.
 
-In `Mechanics.furniture`, `bettermodel_id` is the base BetterModel blueprint.
-The built-in `states` section still controls cycling, `on_sneak`, conditions,
-`next_after`, and `reset_after`. Use `bettermodel_type` for model swaps because
-Nexo's own `type` field only accepts its built-in state types.
-Leave `type` unset on each BetterModel state. A state animation plays when you
-cycle into that state.
+### Installation
 
-```yaml
-animated_terminal:
-  itemname: "Animated Terminal"
-  material: PAPER
-  Mechanics:
-    furniture:
-      bettermodel_id: terminal
-      hitbox:
-        barriers:
-          - 0,0,0
-      states:
-        power_on:
-          bettermodel_type: ANIMATION
-          animation: power_on
-          lerp_in: 5t
-          lerp_out: 5t
-          speed: 1.0
-          force: true
-        damaged:
-          bettermodel_type: BETTERMODEL
-          blueprint: terminal_damaged
-        short_circuit:
-          bettermodel_type: BETTERMODEL_ANIM
-          blueprint: terminal_damaged
-          animation: sparks
-          reset_after: 3s
-```
+1. Download the latest release from Modrinth.
+2. Place the NexoUtilities JAR in your server's `plugins` directory.
+3. Restart your server.
+4. Enable your desired modules in `plugins/NexoUtilities/config.yml`.
+5. Follow the relevant module configuration guides in the documentation.
 
-- `ANIMATION` plays on the base model.
-- `BETTERMODEL` swaps to another blueprint.
-- `BETTERMODEL_ANIM` swaps the blueprint and plays an animation on it.
+NexoUtilities uses a modular architecture, allowing you to enable only the functionality you need.
 
-Leaving a state stops its animation and restores the base blueprint when the
-next state does not supply a replacement. Without a base blueprint, the normal
-Nexo furniture appearance returns. The furniture uses Nexo's placement and
-hitboxes. Use BetterModel's Nexo pack integration or serve the BetterModel
-assets through your existing pack setup.
+## Documentation
 
-## CustomBlock Allocation Checker
-set of commands that reads allocation data directly from Nexo's live custom block registries, showing how many NOTEBLOCK, CHORUSBLOCK, and STRINGBLOCK variations are in use, alongside Nexo's supported maximum amount for each of the variants. The count of this data refreshes whenever you run the command again. This data includes the registered directional variants within the count. It counts allocated custom block states, rather than the blocks placed in the world. 
+The documentation provides installation instructions, configuration examples, compatibility information and detailed guides for every module.
 
-# 1.3+
+**[Explore the NexoUtilities documentation →](https://jcthegamer2024.github.io/docs/nexoutilities/)**
 
-## `hardness` and `drop.best_tool` settings on `STRINGBLOCK` items
-Using the same item config syntax as note blocks and chorus blocks, NexoUtilities now supports Nexo's `hardness` and `drop.best_tool` settings on `STRINGBLOCK` items.
+## Companion Projects
 
-![StringBlock BreakingSpeed showcase](https://cdn.modrinth.com/data/LqjEj7ka/images/d9594d979792e7861f142bca1cd5e88df8544d21.gif)
+### Jade-Nexo Addon
 
-The module defaults to off. After setting `modules.string-block-breaking-speed.enabled`
-to `true`, run `/nexoutils reloadconfig`.
+A companion Fabric mod that allows Jade to display information about Nexo and Carpentry custom blocks through the NexoUtilities bridge.
 
-### Commands
-```
-/nexoutils allblocks 
-```
-Reads the allocations for all types of custom blocks currently in Nexo.
+[View Repository](https://github.com/jcthegamer2024/Jade-Nexo-Addon) · [Download](https://github.com/jcthegamer2024/Jade-Nexo-Addon/releases/latest)
 
-```
-/nexoutils noteblocks
-```
-Reads the allocations for noteblock custom blocks currently in Nexo.
+## Feedback & Contributions
 
-```
-/nexoutils chorusblocks
-```
-Reads the allocations for chorusblock custom blocks currently in Nexo.
+Feature suggestions, bug reports and contributions are welcome!
 
-```
-/nexoutils stringblocks
-```
-Reads the allocations for stringblock custom blocks currently in Nexo.
+If you encounter an issue, please include your Minecraft, Nexo and NexoUtilities versions, alongside any relevant configuration files and error logs.
 
-If you encounter any bugs or would like to suggest new features feel free to add them in the issues tab of the github source! 
+[Open an Issue](https://github.com/jcthegamer2024/NexoUtilities/issues)
+
+---
+
+*NexoUtilities is an independent, unofficial addon and is not affiliated with the Nexo development team.*
