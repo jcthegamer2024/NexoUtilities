@@ -18,6 +18,8 @@ modules:
     enabled: false
   carpentry-model-overrides:
     enabled: false
+  launch-pads:
+    enabled: false
   slab_hitboxes:
     enabled: false
     auto_inject_pack: true

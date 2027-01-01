@@ -15,6 +15,9 @@ modules:
   carpentry-model-overrides:
     # Enables experimental per-item model templates for Carpentry blocks.
     enabled: false
+  launch-pads:
+    # Enables launch pads on Nexo furniture.
+    enabled: false
   slab_hitboxes:
     # Enables slab hitboxes on newly placed Nexo furniture.
     enabled: false

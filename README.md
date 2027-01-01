@@ -12,6 +12,7 @@ and module configuration.
 - Optional BetterModel furniture and animation states.
 - Experimental [Carpentry model overrides](docs/carpentry-model-overrides.md) for bars, stairs, slabs, doors and trapdoors.
 - Optional [top and bottom slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
+- Optional [launch pads for Nexo furniture](docs/launch-pads.md).
 
 ## Reloading module settings
 

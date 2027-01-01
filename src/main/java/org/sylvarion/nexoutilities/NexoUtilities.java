@@ -15,6 +15,7 @@ import org.sylvarion.nexoutilities.carpentry.CarpentryModelOverrides;
 import org.sylvarion.nexoutilities.directional.DirectionalBlocks;
 import org.sylvarion.nexoutilities.furniture.FurnitureBlockHitboxes;
 import org.sylvarion.nexoutilities.jadenexo.JadeNexoBridge;
+import org.sylvarion.nexoutilities.launchpad.LaunchPads;
 
 import java.io.IOException;
 import java.util.logging.Level;
@@ -26,6 +27,7 @@ public final class NexoUtilities extends JavaPlugin {
     private BetterModelFurniture betterModelFurniture;
     private CarpentryModelOverrides carpentryModelOverrides;
     private FurnitureBlockHitboxes furnitureBlockHitboxes;
+    private LaunchPads launchPads;
 
     @Override
     public void onEnable() {
@@ -95,6 +97,17 @@ public final class NexoUtilities extends JavaPlugin {
         }
         applyBetterModel(config.getBoolean(ModuleConfig.BETTERMODEL_FURNITURE));
         applyCarpentry(config.getBoolean(ModuleConfig.CARPENTRY_MODEL_OVERRIDES));
+        if (config.getBoolean(ModuleConfig.LAUNCH_PADS)) {
+            if (launchPads == null) {
+                var pads = new LaunchPads(this, furnitureBlockHitboxes::slabOwner, (base, animation) -> {
+                    if (betterModelFurniture != null) betterModelFurniture.playAnimation(base, animation);
+                });
+                pads.start();
+                launchPads = pads;
+            }
+        } else {
+            stopLaunchPads();
+        }
         return directionalBlocks != null && directionalBlocks.setEnabled(config.getBoolean(ModuleConfig.DIRECTIONAL_BLOCKS));
     }
 
@@ -123,9 +136,17 @@ public final class NexoUtilities extends JavaPlugin {
     @Override
     public void onDisable() {
         applyCarpentry(false);
+        stopLaunchPads();
         stopBetterModel();
         stopBridge();
         if (blockMiningSpeed != null) blockMiningSpeed.stop();
+    }
+
+    private void stopLaunchPads() {
+        if (launchPads != null) {
+            launchPads.stop();
+            launchPads = null;
+        }
     }
 
     private void stopBetterModel() {

@@ -9,5 +9,6 @@
 * [BetterModel Furniture](bettermodel-furniture.md)
 * [Carpentry Model Overrides](carpentry-model-overrides.md)
 * [Slab Hitboxes for Furniture](furniture-block-hitboxes.md)
+* [Launch Pads](launch-pads.md)
 * [Allocation reports](allocation-checker.md)
 * [Commands and Permissions](commands.md)
