@@ -8,12 +8,21 @@ icon: cube
 **Version requirement:** This module is only available in NexoUtilities 1.4 and later.
 {% endhint %}
 
-The module was tested on Paper 26.3 with BetterModel 3.8.0 and Nexo 1.31.
-BetterModel 3.8.0 fails to start on Paper 26.4 alpha build 61.
+The integration targets Paper for Minecraft 1.21.10 or later, Nexo 1.30 or later, and the BetterModel API introduced in 2.2.0. Install a BetterModel release that supports your Paper version. BetterModel 3.8.0 advertises support through Minecraft 26.3 and failed to start on Paper 26.4 alpha build 61. Paper 26.4.1 still requires verification with a compatible BetterModel release.
 
 #### Setup
 
-Install BetterModel alongside Nexo. Set `modules.bettermodel-furniture.enabled` to `true` in `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`. Ensure players receive BetterModel assets through its Nexo pack integration or your existing pack setup.
+Install BetterModel alongside Nexo and restart Paper. Ensure players receive BetterModel assets through its Nexo pack integration or your existing pack setup.
+
+The module defaults to `false`. To enable it, edit `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`.
+
+```yaml
+modules:
+  bettermodel-furniture:
+    enabled: true
+```
+
+Set `enabled` back to `false` and run the same command to restore the standard Nexo furniture visuals.
 
 #### Models and animation states
 
@@ -53,8 +62,25 @@ terminal:
 | `BETTERMODEL`      | Swaps the model                      | State `blueprint`                                |
 | `BETTERMODEL_ANIM` | Swaps model and plays animation      | State `blueprint` and `animation`                |
 
-Use blueprint and animation names from your BetterModel files. Nexo handles click cycling, `on_sneak`, conditions, `next_after` and `reset_after`. Animations start on entering a state and stop on leaving it. The next state determines the model; if no state supplies one, furniture returns to its base blueprint or regular Nexo item display.
+Use blueprint and animation names from your BetterModel files. `bettermodel_id` is optional for furniture that shows a BetterModel blueprint only in a `BETTERMODEL` or `BETTERMODEL_ANIM` state. If a blueprint is missing, the native display is kept. A missing animation leaves the selected model visible and logs a warning.
+
+Nexo handles click cycling, `on_sneak`, conditions, `next_after` and `reset_after`. An animation starts when the furniture enters its configured state. BetterModel uses the animation's playback mode from the blueprint, so one-shots can finish and loops continue until the state changes. The next state selects the model. Furniture returns to its base blueprint or regular Nexo item display when no state supplies one.
+
+| Animation option | Default | Effect |
+| ---------------- | ------- | ------ |
+| `lerp_in` | `0t` | Blend-in duration. |
+| `lerp_out` | `0t` | Blend-out duration passed to BetterModel. |
+| `speed` | `1.0` | Positive, finite playback speed multiplier. |
+| `force` | `true` | Overrides the animation's blueprint override setting. Set `false` to disable the override. |
+
+Blend durations accept ticks (`t`, or a bare number), milliseconds (`ms`), seconds (`s`), minutes (`m`), hours (`h`) and days (`d`). Fractional durations round to the nearest tick.
+
+#### Placement and tracking
+
+The model uses the Nexo furniture's position and facing, with the model anchor rounded down to the nearest block on the Y axis. The blueprint controls model scale and offsets. Native item-display transformations apply to the Nexo display. Nexo and the slab hitbox module continue to manage their respective hitboxes.
+
+Models follow Paper's tracking of the Nexo display. Leaving tracking range removes the visual for that player. Entering range uses the current tracker and does not start the state animation again. Unloading the furniture closes its tracker. Loading it again reconstructs the visual from the saved Nexo state, so an animation in that state can start again.
 
 #### Testing
 
-Nexo handles placement and hitboxes. BetterModel sends visuals to players entering tracking range. Cycle into a state, check model height and playback, then walk out of range and back.
+Use two players to check visibility independently. Cycle into an animated state, check the alignment and playback, then have one player leave tracking range and return while the other remains nearby. Repeat with a diagonal placement and with any slab or barrier hitboxes used by the furniture.
