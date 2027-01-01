@@ -22,6 +22,7 @@ NexoUtilities is an unofficial Paper addon for Nexo that reports custom block sl
 * [BetterModel Furniture](bettermodel-furniture.md)
 * [Carpentry Model Overrides](carpentry-model-overrides.md)
 * [Slab Hitboxes for Furniture](furniture-block-hitboxes.md)
+* [Launch Pads](launch-pads.md)
 
 ### Reference
 

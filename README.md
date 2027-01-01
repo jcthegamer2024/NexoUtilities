@@ -14,6 +14,8 @@ and module configuration.
 - Optional [top and bottom slab hitboxes for Nexo furniture](docs/furniture-block-hitboxes.md).
 - Optional [launch pads for Nexo furniture](docs/launch-pads.md).
 
+When building version 1.6 from source, install `build/libs/NexoUtilities-1.6.jar` on the server.
+
 ## Reloading module settings
 
 Edit `plugins/NexoUtilities/config.yml` and run `/nexoutils reloadconfig`
