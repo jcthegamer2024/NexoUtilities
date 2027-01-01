@@ -13,7 +13,7 @@ modules:
     # Enables BetterModel models and animations on Nexo furniture.
     enabled: false
   carpentry-model-overrides:
-    # Enables experimental per-item model templates for Carpentry BARS.
+    # Enables experimental per-item model templates for Carpentry blocks.
     enabled: false
   slab_hitboxes:
     # Enables slab hitboxes on newly placed Nexo furniture.

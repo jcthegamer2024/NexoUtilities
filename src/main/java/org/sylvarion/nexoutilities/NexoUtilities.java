@@ -7,7 +7,6 @@ import org.bstats.bukkit.Metrics;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.sylvarion.nexoutilities.allocations.BlockAllocationsCommand;
 import org.sylvarion.nexoutilities.bettermodel.BetterModelFurniture;
@@ -100,21 +99,7 @@ public final class NexoUtilities extends JavaPlugin {
     }
 
     private void applyCarpentry(boolean enabled) {
-        if (!enabled) {
-            if (carpentryModelOverrides != null) {
-                HandlerList.unregisterAll(carpentryModelOverrides);
-                carpentryModelOverrides = null;
-            }
-        } else if (carpentryModelOverrides == null) {
-            var plugins = getServer().getPluginManager();
-            if (!plugins.isPluginEnabled("Carpentry")) {
-                getLogger().warning("Carpentry model overrides are enabled in config but Carpentry is unavailable.");
-                return;
-            }
-            var overrides = new CarpentryModelOverrides(getLogger());
-            plugins.registerEvents(overrides, this);
-            carpentryModelOverrides = overrides;
-        }
+        carpentryModelOverrides = CarpentryModelOverrides.update(this, carpentryModelOverrides, enabled);
     }
 
     private void applyBetterModel(boolean enabled) {

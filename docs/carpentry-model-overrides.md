@@ -1,15 +1,15 @@
 ---
-description: Use your own model geometry and UVs for Carpentry BARS.
+description: Customise Carpentry block shapes and texture alignment.
 icon: paintbrush
 ---
 
 # Carpentry Model Overrides
 
-This experimental module lets individual Carpentry BARS items use custom templates for their connected models. It preserves the generated texture bindings and blockstates, including their rotations. Carpentry still handles placement, connectivity and collision.
+Use this module when a Carpentry block needs a different shape or texture layout. For example, give connected bars a custom profile, or make a striped stair tread turn with the stair. Carpentry still handles placement, collision, connections and interactions.
 
 ## Enable the module
 
-Install [Carpentry](https://docs.nexomc.com/addons/carpentry) with BARS enabled. The integration uses the generated model conventions checked against Carpentry 1.6.2. The module defaults to off. Add this setting to `plugins/NexoUtilities/config.yml`.
+Install [Carpentry](https://docs.nexomc.com/addons/carpentry) and enable the block types you use. The module defaults to off. Enable it in `plugins/NexoUtilities/config.yml`.
 
 ```yaml
 modules:
@@ -17,40 +17,60 @@ modules:
     enabled: true
 ```
 
-Set the BARS item's `Pack.parent_model` to the base resource location for your templates. Use a custom namespace and omit the suffix and file extension.
+## Use custom model templates
+
+Set `Mechanics.carpentry_model_override.parent_model` on an existing Carpentry item. Give it the base name of your templates without a suffix or `.json`. Keep the item's existing `Pack.parent_model`, texture, `model` and `custom_variation` settings where present. For doors, add the override to the held item's mechanics and keep its placed model reference under `custom_block.model`.
+
+This example uses custom geometry for the placed bars and keeps the standard held-item model.
 
 ```yaml
-Pack:
-  parent_model: sylvarion:block/wrought_iron_bar_template
-  texture: sylvarion:blocks/wrought_iron_railings
-Mechanics:
-  custom_block:
-    type: BARS
+decorative_bars:
+  material: PAPER
+  Pack:
+    parent_model: block/template_bars
+    texture: my_pack:block/decorative_bars
+  Mechanics:
+    custom_block:
+      type: BARS
+    carpentry_model_override:
+      parent_model: my_pack:block/decorative_bars_template
 ```
 
-Keep the item's existing texture and any `custom_variation` or `model` settings. Give each overridden BARS item a unique placed model key. A model shared by multiple BARS items keeps its original parents. For the inventory icon, an optional unsuffixed model at the same resource location can supply a custom appearance. With just the six templates, the module uses the item texture for a flat icon.
+Replace `my_pack` with your resource pack namespace. For this example, put the six templates in `plugins/Nexo/pack/assets/my_pack/models/block/`. For instance, the side template is `decorative_bars_template_side.json`. A pack merged into Nexo can supply the same files.
 
-Existing `Mechanics.carpentry_model_override.parent_model` settings still take precedence when present. Remove that section to switch to the native `Pack.parent_model` setting. Use that legacy section with a separate vanilla or existing `Pack.parent_model` if the item icon needs to render with the module toggled off.
+| Type | Required template suffixes | Texture variables |
+| --- | --- | --- |
+| `BARS` | `_side`, `_side_alt`, `_cap`, `_cap_alt`, `_post`, `_post_ends` | `#bars`, `#edge` |
+| `STAIR` | Unsuffixed, `_inner`, `_outer` | `#bottom`, `#side`, `#top` |
+| `SLAB` | Unsuffixed, `_top`, `_double` | `#bottom`, `#side`, `#top` for single slabs. `#all` and the six cube face names for double slabs. |
+| `DOOR` | `_bottom_left`, `_bottom_left_open`, `_bottom_right`, `_bottom_right_open`, `_top_left`, `_top_left_open`, `_top_right`, `_top_right_open` | `#bottom`, `#top` |
+| `TRAPDOOR` | `_bottom`, `_top`, `_open` | `#texture` |
 
-## Add the six templates
+Define each part's geometry and UVs in its template. Include any models the templates inherit from in the merged pack. Use unique placed model keys for configured items. For slabs, keep `slab` in the placed model name so Carpentry can derive a distinct stacked model. If a required model is shared, missing or invalid, the module keeps the item's original models and logs a warning.
 
-Place the following files in Nexo's pack. A resource pack merged into Nexo during generation can supply the same `assets/` paths.
+Chains, grates, lightning rods and lanterns use Carpentry's own custom model settings. Carpentry 1.6.2 has no fence or wall types.
 
-```text
-plugins/Nexo/pack/
-└── assets/sylvarion/models/block/
-    ├── wrought_iron_bar_template_side.json
-    ├── wrought_iron_bar_template_side_alt.json
-    ├── wrought_iron_bar_template_cap.json
-    ├── wrought_iron_bar_template_cap_alt.json
-    ├── wrought_iron_bar_template_post.json
-    └── wrought_iron_bar_template_post_ends.json
+## Make textures rotate with the block
+
+Set `Pack.uvlock: false` when a directional pattern, such as a ribbed tread, should turn with one stair variation in every facing. Set it to `true` to lock UVs to the block axes, or omit it to keep Carpentry's defaults. This works with or without a custom template.
+
+```yaml
+ribbed_stair:
+  material: PAPER
+  Pack:
+    parent_model: block/stairs
+    texture: my_pack:block/ribbed_tread
+    uvlock: false
+  Mechanics:
+    custom_block:
+      type: STAIR
+      custom_variation: 2
 ```
 
-Each template needs model elements with faces and the UVs for that part. Use the item's existing texture variables in the face definitions, such as `#bars` for the broad faces and `#edge` for the top, bottom and ends. If you inherit geometry, include the parent model files in the same generated pack. If any template is missing or invalid, NexoUtilities logs a warning for the item and leaves its six generated models with their original parents.
+Use an unused variation for a new item. Keep the existing variation when editing an item already in use.
 
-Run `/nexoutils reloadconfig` after changing the toggle, then run `/nexo reload all` to regenerate the pack. Run `/nexo reload all` after editing the item or templates. To go back to the stock BARS setup when disabling the module, restore `Pack.parent_model: block/template_bars` and regenerate.
+## Reload and check
 
-Check the delivered pack in game with an isolated post, straight runs, exposed ends and junctions. Look at the top and bottom UVs, the connections and collision, and compare with an unconfigured BARS item.
+After changing the module toggle, run `/nexoutils reloadconfig` followed by `/nexo reload all`. After editing an item or template, run `/nexo reload all`.
 
-Pack generation was smoke-tested with Carpentry 1.6.2 on Paper 1.21.10 with Nexo 1.30 and on Paper 26.3 with Nexo 1.31 and 1.32-dev. Those checks covered the six model parents, identical texture and blockstate output when toggling the module, and fallback when a template was missing. Client rendering and gameplay still need in-game testing.
+Server pack checks verified template replacement and stair UV flags with Carpentry 1.6.2. Check your models and texture alignment in game across the facings and shapes you use.
